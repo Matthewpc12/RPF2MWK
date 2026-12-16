@@ -27,7 +27,7 @@ import game   # noqa: E402
 LEVELS = ('lite', 'low', 'ultra', 'extreme')   # extreme: Ultra performance, for the weakest devices: every distance at its least (shadows only beside the camera)
 GROUPS = ('detail', 'model', 'polygon', 'far', 'vfx', 'racers')   # LiteMod.GROUPS in the launcher, in this order
 TABLE, BASE = 'words.tsv', 'base.sarc'
-VERSION = 7   # pack.tsv's lite_table row; LiteMod.VERSION: a pack with another asks for Prepare again
+VERSION = 8   # pack.tsv's lite_table row; LiteMod.VERSION: a pack with another asks for Prepare again
 RAW_BLOCK = 128 * 1024   # zstd's largest block
 
 
