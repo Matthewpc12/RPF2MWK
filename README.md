@@ -7,14 +7,14 @@
 RPF2MWK is an Android app that runs **Mario Kart World** offline, tuned for one device: the **Retroid Pocket Flip 2** (Snapdragon 865, Adreno 650, 8 GB of RAM). It is not an emulator: built on **[Banana Native](https://github.com/moceure/BananaNative)**, it runs the game's own code directly on the device's CPU and translates its graphics to Vulkan. It started as a fork of D2N, with its online part removed.
 
 > [!IMPORTANT]
-> - **Tested only on the Retroid Pocket Flip 2.** It may run on other Snapdragon 865 / 870 devices, but nothing else has been tested.
+> - **Tested only on the Retroid Pocket Flip 2.** In theory it can run on other Android devices with a Snapdragon chip and 8 GB of RAM or more, but none has been tested. The **Retroid Pocket 5** has the same chip and memory, so it will most likely run the same way.
 > - **Made for Mario Kart World only.** It is not meant for Mario Kart 8 Deluxe or any other game.
 > - **Offline only.** There is no online play.
 > - **No game files are included.** You need your own dump of the game.
 
 ## 📊 Performance on the Retroid Pocket Flip 2
 
-Measured with Turnip v27.0.0-R3, the game at 1280x720, Graphics page on Ultra:
+Measured with Turnip v27.0.0-R3, the game at 1280x720, Graphics quality on Performance:
 
 | | |
 |---|---|
@@ -35,14 +35,33 @@ GPU drivers compared on the same race:
 
 ## ⚙️ Settings
 
-Per-game settings (hold the game's tile, or the in-game menu):
+Hold the game's tile (or open the in-game menu) for its settings. They come in three levels:
+
+**⭐ General**: what most players need.
 
 | Setting | What it does |
 |---|---|
-| **Graphics** page | Lighter versions of the game's own quality tables, made from your dump when you prepare it. Six groups, each at Game's own, Lite, Low or Ultra: graphics detail (shadows, textures, draw distance, grass), model detail, polygons in busy scenes, far detail, VFX detail and racers detail. Karts, items, coins, boost panels and the track itself are never cut. |
-| **Snapdragon 865 tuning** | Anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth. Auto turns it on on a Snapdragon 865 / 870. |
-| **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card. It uses up to 4 GB and keeps 4 GB of the phone's storage free. |
-| **GPU drawing mode (Turnip)** (Advanced) | Automatic, Tiles or Direct to memory. One mode may be faster on some tracks; Automatic is the driver's own choice. |
+| **GPU driver** | Pick Turnip v27.0.0-R3 here. |
+| **Resolution** | The game runs at 1280x720, the lowest the app offers. |
+| **Graphics quality** | One choice for the whole game: **Default** (the game as made), **Balanced** (close to the game's look), **Low**, or **Performance** (the lightest, for the busiest courses). |
+| **Frame rate cap** | The highest frame rate the game may run at. |
+| **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card; uses up to 4 GB and keeps 4 GB of the phone's storage free. |
+
+**🎨 Advanced**: safe tweaks to the picture and the frame rate.
+
+| Setting | What it does |
+|---|---|
+| **Graphics** page | Graphics quality for each part on its own, each at Default, Balanced, Low or Performance: graphics detail (shadows, textures, draw distance, grass), model detail, polygons in busy scenes, far detail, effects and racers. Karts, items, coins, boost panels and the track itself are never cut. It also has the **Snapdragon 865 tuning**: anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth (Auto turns it on on a Snapdragon 865 / 870). |
+| **Upscaler**, **Full game speed**, **Dynamic resolution**, **Frame generation** | The picture's scaling and sharpness; the game keeps its real speed below 60 fps; and the rest of the speed options. |
+| **RAM saver**, **RAM saver: Ultra** | Keep textures and shaders in a file instead of RAM, and with Ultra leave out the two finest texture levels. Both are on by default on 8 GB devices; turn Ultra off for sharper textures if the game stays stable. |
+
+**🧪 Skilled**: hidden until you open it. Change these only if you know what they do: they can make the game crash, run hotter or look wrong.
+
+| Setting | What it does |
+|---|---|
+| **GPU at full speed**, **Keep GPU clock up** | More speed, more heat. |
+| **Use fast cores**, shader and render-pass switches | For troubleshooting. |
+| **Advanced switches** | Every switch the app has, including the **GPU drawing mode (Turnip)**: Automatic, Tiles or Direct to memory. |
 
 ## 👍 Ups
 
@@ -63,7 +82,7 @@ Per-game settings (hold the game's tile, or the in-game menu):
 
 ## 🔑 Requirements
 
-1. **A Retroid Pocket Flip 2** (the only tested device).
+1. **A Retroid Pocket Flip 2**, the only tested device. The Retroid Pocket 5 (same specs) most likely works too; other Snapdragon devices with 8 GB of RAM or more may work, untested.
 2. **Your own dump of Mario Kart World**, from your own console: a dump folder (`base/`, `updates/<version>/`, each with `exefs/` and `romfs/`) or a `.nup` package. RPF2MWK does not provide game files or keys, and does not help to get them.
 3. **[Turnip v27.0.0-R3](https://github.com/StevenMXZ/Adreno-Tools-Drivers/releases/tag/v40)**, installed in the app.
 
@@ -72,7 +91,7 @@ Per-game settings (hold the game's tile, or the in-game menu):
 1. Download the APK from [Releases](../../releases), or build it (see [android/README.md](android/README.md)), and install it.
 2. Install the Turnip driver and select it for the game.
 3. Add your game and let the app **prepare** it once.
-4. Open the **Graphics** page: start with Lite, move to Low or Ultra on the busiest tracks.
+4. In **General › Graphics quality**, start with Balanced; pick Low or Performance if the busiest tracks drop too much.
 5. Play.
 
 ## 📜 Credits and license

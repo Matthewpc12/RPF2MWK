@@ -646,7 +646,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!gpuFull) env.add("DM_VK_GPU_FLOOR=0");
         String overclock = GpuClock.overclock();
         clockNote = "[nxlaunch] GPU at full speed: " + (gpuFull ? "on" : "off (DM_VK_GPU_FLOOR=0)") + (overclock != null ? "; overclocked GPU: " + overclock : "");
-        int ramLevel = lowRam ? 2 : Prefs.ramSaverLevel(this, id);   // 0 off, 1 RAM saver, 2 Strong (the host reads DM_VK_RAM_SAVER=2 for the finest two texture levels left out, a sixth of RAM for the texture cache, one background compile at a time)
+        int ramLevel = Prefs.ramSaverLevel(this, id);   // RPF2MWK: a low-RAM device defaults to 2 (Prefs.ramSaverStrong) instead of forcing it   // 0 off, 1 RAM saver, 2 Strong (the host reads DM_VK_RAM_SAVER=2 for the finest two texture levels left out, a sixth of RAM for the texture cache, one background compile at a time)
         if (ramLevel > 0) { env.add("DM_MEM_FILEBACK=1"); env.add("DM_MEM_FILEBACK_KINDS=shader,texture"); env.add("DM_VK_RAM_SAVER=" + ramLevel); }   // Game settings › RAM saver: texture pools in a file in TMPDIR, the cache folder (vka_mem.c "File-backed pools"); lines of env.txt or the game's own come later and win
         // D2N, 2026-12-11 (Splatoon 3 in bring-up, a black picture on the Retroid Pocket 6): its full-screen quads (agl_common's vertex shaders) draw nothing, the final
         // copy into the window texture included. Their SPIR-V (DM_VK_SPV_DUMP) places them with the matrix in rows 1-4 of their c3 uniform buffer, at 0x40c0a72000,
