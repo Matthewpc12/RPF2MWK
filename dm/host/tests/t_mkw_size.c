@@ -131,7 +131,7 @@ static void light_cases(void) {
     setup(MKW_MAIN_BUILD);
     unsetenv("DM_MKW_LIGHT_PCT"); assert(light_run(32, 0) == 32 && light_run(8, 3) == 8);
     setenv("DM_MKW_LIGHT_PCT", "100", 1); assert(light_run(32, 1) == 32);
-    setenv("DM_MKW_LIGHT_PCT", "10", 1); assert(light_run(32, 1) == 32);    // out of range: the game's own
+    setenv("DM_MKW_LIGHT_PCT", "10", 1); assert(light_run(32, 1) == 32);    // out of range (one rig of each kind crashed the game): the game's own
     setenv("DM_MKW_LIGHT_PCT", "50", 1); assert(light_run(32, 0) == 16 && light_run(7, 2) == 3 && light_run(1, 3) == 1 && light_run(0, 1) == 0);
     assert(light_run(5000, 0) == 5000);                                       // not a count: left alone
     setenv("DM_MKW_LIGHT_PCT", "25", 1); assert(light_run(3, 0) == 1);       // never below 1

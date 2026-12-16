@@ -98,43 +98,47 @@ recommend	any	fps_cap=30
 recommend	vk.api<1.3.0	driver=18@27.0.0+r3
 
 # Lighter graphics (scripts/lite_mod.py, README "Lighter graphics mods"): the game's own LOD values (lower ratio = nearer switch, as its handheld shadows 0.75 and its
-# Heavy GPU tiers 0.5-0.75; a higher mesh offset = a coarser mesh, as its sub-monitor's +2), one value per level (lite, low, ultra). Groups, each a row of Game
-# settings > Graphics: detail (shadows, textures, scenery and crowd distance, effects, grass), model (mesh LOD distance; ultra also skips each scenery model's finest
-# mesh), polygon (busy scenes: the mesh LOD of the game's Heavy GPU tiers, the background traffic), far (the far models and horizon), vfx (effects'
-# draw distance; the ambient effects, butterflies, leaves, birds, their emit range and most at once), racers (the karts' and drivers' own tables: how soon their
-# models switch, never under x 0.5 (17 m -> 8.5 m, the player's own kart near the camera keeps its finest), their shadows, textures and lights; never how far they show). Karts, drivers, items, coins,
-# boost panels, gates and the track keep their draw distance.
+# Heavy GPU tiers 0.5-0.75; a higher mesh offset = a coarser mesh, as its sub-monitor's +2), one value per level: Balanced, Low, Performance, Ultra performance
+# (lite, low, ultra, extreme). RPF2MWK 1.0.5 / 1.0.6 (table version 10): the steps are spread (about x 0.85-0.9, x 0.6-0.7, x 0.3-0.45, x 0.05-0.15) so each level is clearly
+# lighter than the one before, and Performance / Ultra performance cut most where the GPU time is (the scene pass: draw distance, models, grass; the game note,
+# "Below 1280x720", GPU measure). Groups, each a card of Game settings > Graphics: detail (textures, scenery and crowd distance), light (shadows of every object,
+# the karts' lights; the game's light rig limits stay its own: cutting them crashed it, the game note), grass (procedural grass and
+# how far trees and bushes show), model (mesh LOD distance; Performance and Ultra performance also skip each scenery model's finest meshes), polygon (busy scenes:
+# the mesh LOD of the game's Heavy GPU tiers, the background traffic: this app is offline, so no online race shares it), far (the far models and horizon), vfx
+# (effects' draw distance; the ambient effects, their emit range and most at once), racers (the karts' and drivers' models and textures: never how far they show).
+# Karts, drivers, items, coins, boost panels, gates, enemies and the track keep their draw distance.
 mods	1
 lite_archive	System/GymlArchive/general_format.Product_180.sarc.zs
-lite_cut	detail	LodInfo2GParam/(?!Driver_|Vehicle_)	LodShadow/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.1
-lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodMesh/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.8	0.65	0.5	0.3
-lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodShadow/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.1
-lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodTexture/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.15
-lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodLight/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.15
-lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodMesh/OffsetForGpuType/SuperHeavy|UltraHeavy	+0	+1	+1	+2
-# RPF2MWK: trees and bushes (Foliage) keep Performance's model levels on Ultra performance: with +2 and x 0.1 they stayed flat pictures (impostors) even
+lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodMesh/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.9	0.75	0.5	0.3
+lite_cut	light	LodInfo2GParam/(Driver_|Vehicle_)	LodShadow/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.3	0.05
+lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodTexture/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.35	0.1
+lite_cut	light	LodInfo2GParam/(Driver_|Vehicle_)	LodLight/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.3	0.05
+lite_cut	racers	LodInfo2GParam/(Driver_|Vehicle_)	LodMesh/OffsetForGpuType/SuperHeavy|UltraHeavy	+0	+0	+1	+2
+lite_cut	light	LodInfo2GParam/(?!Driver_|Vehicle_)	LodShadow/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.3	0.05
+# RPF2MWK: trees and bushes (Foliage) keep near Performance's model levels on Ultra performance: with +2 and x 0.1 they stayed flat pictures (impostors) even
 # beside the camera (the player's test, 2026-12-16). These rows come first, so they win over the general model rows for these members
-lite_cut	model	LodInfo2GParam/Foliage	LodMesh/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.35
+lite_cut	model	LodInfo2GParam/Foliage	LodMesh/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.35	0.3
 lite_cut	model	LodInfo2GParam/Foliage	LodMesh/OffsetForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	+0	+0	+1	+1
-lite_cut	model	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.1
-lite_cut	model	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/OffsetForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	+0	+0	+1	+2
+lite_cut	model	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.3	0.05
+lite_cut	model	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/OffsetForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	+0	+0	+1	+3
 # RPF2MWK: in busy scenes too, trees keep Performance's step on Ultra performance (first: these win for Foliage)
-lite_cut	polygon	LodInfo2GParam/Foliage	LodMesh/OffsetForGpuType/SuperHeavy|UltraHeavy	+0	+1	+1	+1
+lite_cut	polygon	LodInfo2GParam/Foliage	LodMesh/OffsetForGpuType/SuperHeavy|UltraHeavy	+0	+0	+1	+1
 lite_cut	polygon	LodInfo2GParam/Foliage	LodMesh/OffsetForGpuType/Heavy	+0	+0	+1	+1
-lite_cut	polygon	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/RatioForGpuType/Heavy|SuperHeavy|UltraHeavy	0.85	0.7	0.5	0.3
-lite_cut	polygon	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/OffsetForGpuType/SuperHeavy|UltraHeavy	+0	+1	+1	+2
-lite_cut	polygon	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/OffsetForGpuType/Heavy	+0	+0	+1	+2
-lite_cut	polygon	GamePerformanceObjectConfigGParam/	MobCarDispDist/X|Y	0.85	0.7	0.5	0.3
-lite_cut	polygon	GamePerformanceObjectConfigGParam/	MobCarDispNum/X|Y	0.85	0.7	0.5	0.3
-lite_cut	polygon	GamePerformanceConfigGParam/	Object/MobCarDispDist/X|Y	0.85	0.7	0.5	0.3
-lite_cut	polygon	GamePerformanceConfigGParam/	Object/MobCarDispNum/X|Y	0.85	0.7	0.5	0.3
-lite_cut	far	LodFarGParam/	RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.7	0.5	0.25
-lite_cut	detail	LodInfo2GParam/	LodTexture/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.15
-lite_cut	detail	LodInfo2GParam/(CmnObj|CmnObj_(Far|Audience|Crowd_Audience|People|People_Rainbow|Npc|Npc_Far|MobPassenger|MobPilot|MobPlane|Flag|Flag_Far|Ivy)|Foliage\w*)\.gear	LodVisible/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.45	0.1
-lite_cut	vfx	EffectLodInfoGParam/	LodVisible/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.75	0.5	0.35	0.1
-# RPF2MWK: where trees turn 3D, on Ultra performance as on Performance (x 0.1 left them flat up close)
-lite_cut	model	LodOptimizationGParam/Foliage	Item/*/DistanceRange/Max|Min	0.75	0.5	0.35	0.35
-lite_cut	detail	ProceduralGrassLodDistanceParam/	LodDist/*	0.75	0.5	0.35	0.1
-lite_cut	detail	ProceduralGrassLodDistanceParam/	AreaDist	0.75	0.5	0.35	0.1
-lite_cut	vfx	EnvironmentalEffectInfo/	EmitDistRange/Y	0.75	0.5	0.35	0.1
-lite_cut	vfx	EnvironmentalEffectInfo/	MaxNum	0.75	0.5	0.35	0.1
+lite_cut	polygon	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/RatioForGpuType/Heavy|SuperHeavy|UltraHeavy	0.9	0.7	0.45	0.15
+lite_cut	polygon	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/OffsetForGpuType/SuperHeavy|UltraHeavy	+0	+1	+1	+3
+lite_cut	polygon	LodInfo2GParam/(?!Driver_|Vehicle_)	LodMesh/OffsetForGpuType/Heavy	+0	+0	+1	+3
+lite_cut	polygon	GamePerformanceObjectConfigGParam/	MobCarDispDist/X|Y	0.9	0.7	0.4	0.1
+lite_cut	polygon	GamePerformanceObjectConfigGParam/	MobCarDispNum/X|Y	0.9	0.7	0.4	0.1
+lite_cut	polygon	GamePerformanceConfigGParam/	Object/MobCarDispDist/X|Y	0.9	0.7	0.4	0.1
+lite_cut	polygon	GamePerformanceConfigGParam/	Object/MobCarDispNum/X|Y	0.9	0.7	0.4	0.1
+lite_cut	far	LodFarGParam/	RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.9	0.7	0.4	0.1
+lite_cut	detail	LodInfo2GParam/	LodTexture/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.35	0.1
+lite_cut	detail	LodInfo2GParam/(CmnObj|CmnObj_(Far|Audience|Crowd_Audience|People|People_Rainbow|Npc|Npc_Far|MobPassenger|MobPilot|MobPlane|Flag|Flag_Far|Ivy))\.gear	LodVisible/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.9	0.7	0.4	0.05
+lite_cut	grass	LodInfo2GParam/Foliage\w*\.gear	LodVisible/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.9	0.7	0.45	0.15
+lite_cut	vfx	EffectLodInfoGParam/	LodVisible/RatioForPerformance/HandheldOneScreen|HandheldTwoScreen|ConsoleOneScreen|ConsoleTwoScreen	0.85	0.6	0.3	0.05
+# RPF2MWK: where trees turn 3D, on Ultra performance near Performance (x 0.1 left them flat up close)
+lite_cut	model	LodOptimizationGParam/Foliage	Item/*/DistanceRange/Max|Min	0.85	0.6	0.35	0.3
+lite_cut	grass	ProceduralGrassLodDistanceParam/	LodDist/*	0.85	0.6	0.3	0.05
+lite_cut	grass	ProceduralGrassLodDistanceParam/	AreaDist	0.85	0.6	0.3	0.05
+lite_cut	vfx	EnvironmentalEffectInfo/	EmitDistRange/Y	0.85	0.6	0.3	0.05
+lite_cut	vfx	EnvironmentalEffectInfo/	MaxNum	0.85	0.6	0.3	0.05

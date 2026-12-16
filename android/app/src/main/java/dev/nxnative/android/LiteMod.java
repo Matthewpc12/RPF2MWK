@@ -17,8 +17,8 @@ import java.util.List;
 final class LiteMod {
     private LiteMod() {}
 
-    static final int VERSION = 8;   // scripts/lite_mod.py VERSION: a pack with another asks for Prepare again (Pack.liteMissing)
-    static final String[] GROUPS = {"detail", "model", "polygon", "far", "vfx", "racers"};   // lite_mod.GROUPS
+    static final int VERSION = 12;   // scripts/lite_mod.py VERSION: a pack with another asks for Prepare again (Pack.liteMissing)
+    static final String[] GROUPS = {"detail", "light", "grass", "model", "polygon", "far", "vfx", "racers"};   // lite_mod.GROUPS
     static final String[] LEVELS = {"lite", "low", "ultra", "extreme"};   // lite_mod.LEVELS; "" is the game's own
     private static final int BLOCK = 128 * 1024;
 

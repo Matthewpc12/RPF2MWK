@@ -14,7 +14,7 @@ final class Sd865 {
     private Sd865() {}
 
     /** The Graphics levels the button sets (LiteMod.GROUPS order): Ultra is left out (the user's first run of it felt slow) */
-    static final String[] LEVELS = {"low", "lite", "low", "lite", "low", "low"};
+    static final String[] LEVELS = {"low", "low", "low", "lite", "low", "lite", "low", "low"};
 
     static boolean found() {
         String soc = Build.VERSION.SDK_INT >= 31 ? Build.SOC_MODEL : "";

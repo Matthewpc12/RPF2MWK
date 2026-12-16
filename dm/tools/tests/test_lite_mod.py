@@ -88,7 +88,7 @@ class LiteMod(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             g = t.profile(d, ROWS); s = archive(Path(d))
             made = lite_mod.make(d, Path(d) / 'pack/lite', g)
-            self.assertEqual(made, {'detail': 4, 'model': 6, 'polygon': 1, 'far': 0, 'vfx': 0, 'racers': 0})
+            self.assertEqual(made, {'detail': 4, 'light': 0, 'grass': 0, 'model': 6, 'polygon': 1, 'far': 0, 'vfx': 0, 'racers': 0})
             arch, cuts = lite_mod.rows(g); p = lite_mod.plan(s, arch, cuts)
             cls = Path(d) / 'cls'
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls), str(SRC / 'LiteMod.java'), str(JTEST)], check=True, capture_output=True, text=True)

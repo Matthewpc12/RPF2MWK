@@ -1051,6 +1051,27 @@ public final class MainActivity extends Activity {
         ExitWatch.resume(this);
         sampleTick();   // the shader check's cards (the line goes on by itself in the background)
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
+        liteNotice();
+    }
+
+    /**
+     * RPF2MWK: after an app update whose Graphics table is newer (LiteMod.VERSION) than a game's pack, the game starts with its own graphics until Prepare again (Pack.liteMissing):
+     * say so once per game and table version, with Prepare again. A game never prepared has no pack and is left out
+     */
+    private void liteNotice() {
+        if (settingsPage || settingsGame != null) return;
+        for (Game g : games) {
+            Profile p = Profile.of(g.titleId);
+            if (p == null || !p.lite || g.packDir == null || g.gameDir == null || Ondevice.shows(g) || !Pack.liteMissing(new File(g.packDir), g.titleId)) continue;
+            String seen = "lite_notice" + LiteMod.VERSION + "@" + g.titleId;
+            if (Prefs.of(this).getBoolean(seen, false)) continue;
+            Prefs.of(this).edit().putBoolean(seen, true).apply();
+            AlertDialog.Builder b = new PadFocus.Builder(this).setTitle(Tx.s(R.string.rpf_update_prepare_title, g.name)).setMessage(Tx.s(R.string.rpf_update_prepare_msg, g.name))
+                    .setNegativeButton(Tx.s(R.string.rpf_update_prepare_later), null);
+            if (Ondevice.isDump(new File(g.gameDir))) b.setPositiveButton(Tx.s(R.string.rpf_prepare_again), (d, w) -> Ondevice.prepare(this, new File(g.gameDir), true));
+            b.show();
+            return;   // one at a time: the next game's at the next return to Home
+        }
     }
 
     private void onResumeViews() {

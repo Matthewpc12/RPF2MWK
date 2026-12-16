@@ -987,6 +987,11 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             // RPF2MWK: Ultra performance on every part also lowers the game's screen and scene bases to 80 % (mkw_size.c): 1024x576 at Phone 720p, the smallest size that ran
             // without a restart on the Retroid Pocket 5 (the game note, "Below 1280x720"; 960x540 restarted it twice). Lines of the player's come later and win
             if (LitePage.allAt(this, id, "extreme")) { env.add("DM_MKW_SCREEN_PCT=80"); env.add("DM_MKW_SCENE_PCT=80"); }
+            // RPF2MWK: Ultra performance goes past the table. The game's light rig limits (DM_MKW_LIGHT_PCT) are left alone: the game sizes its pools of lights on objects
+            // from them and does not check them; at 25 % (and 6/134/6/45) loading the karts emptied one and crashed (main+0x352834), at 10 % the boot did (main+0xd8c454),
+            // and 50 % measured no fps change (the game note). Textures and scenery: no anisotropic filtering and the material
+            // textures one level smaller (vka_tex.c: only samplers the game asked anisotropy of), after Snapdragon 865 tuning's lines, so these win
+            if (pack.liteTable != null && Prefs.lite(this, id, "detail").equals("extreme")) { env.add("DM_VK_ANISO=1"); env.add("DM_VK_TEX_LOD_BIAS=1"); }
             Mods.addTo(env, ModsUi.overlay(this, id));   // the player's mods (Game settings › Mods), after the Resolution choice's overlay; a DM_ROMFS_OVERLAY line of the user's comes later and wins
             String resNote = resPresets.isEmpty() ? null   // the choice in force, for the log: which preset (or Advanced), and the window and scene it gave
                     : "[nxlaunch] resolution " + Prefs.resolutionChoice(this, id) + (Prefs.resPreset(this, id).isEmpty() ? " (nothing chosen: the earlier settings' match or the default)" : "")

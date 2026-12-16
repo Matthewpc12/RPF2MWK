@@ -16,8 +16,8 @@ import java.util.List;
 final class LitePage {
     private LitePage() {}
 
-    private static final int[] TITLES = {R.string.d2n_lite_detail, R.string.d2n_lite_model, R.string.d2n_lite_polygon, R.string.d2n_lite_far, R.string.d2n_lite_vfx, R.string.d2n_lite_racers};   // LiteMod.GROUPS
-    private static final int[] ABOUT = {R.string.d2n_lite_detail_about, R.string.d2n_lite_model_about, R.string.d2n_lite_polygon_about, R.string.d2n_lite_far_about, R.string.d2n_lite_vfx_about, R.string.d2n_lite_racers_about};
+    private static final int[] TITLES = {R.string.d2n_lite_detail, R.string.d2n_lite_light, R.string.d2n_lite_grass, R.string.d2n_lite_model, R.string.d2n_lite_polygon, R.string.d2n_lite_far, R.string.d2n_lite_vfx, R.string.d2n_lite_racers};   // LiteMod.GROUPS
+    private static final int[] ABOUT = {R.string.d2n_lite_detail_about, R.string.d2n_lite_light_about, R.string.d2n_lite_grass_about, R.string.d2n_lite_model_about, R.string.d2n_lite_polygon_about, R.string.d2n_lite_far_about, R.string.d2n_lite_vfx_about, R.string.d2n_lite_racers_about};
 
     static List<String[]> chips() {
         List<String[]> c = new ArrayList<>();

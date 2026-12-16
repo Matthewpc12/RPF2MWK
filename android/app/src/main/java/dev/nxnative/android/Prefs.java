@@ -218,7 +218,17 @@ final class Prefs {
         if (name == null || name.isEmpty()) of(c).edit().remove(gameKey("scene_res", titleId)).commit(); else of(c).edit().putString(gameKey("scene_res", titleId), name).commit();
     }
     /** Game settings › Graphics (a profile with lite_archive): a setting's level (LiteMod.GROUPS, LEVELS), "" = the game's own; from the next start */
-    static String lite(Context c, String titleId, String group) { return of(c).getString(gameKey("lite_" + group, titleId), ""); }
+    static String lite(Context c, String titleId, String group) { liteSplit(c, titleId); return of(c).getString(gameKey("lite_" + group, titleId), ""); }
+    /** RPF2MWK 1.0.5 (LiteMod.VERSION 9): shadows and grass left Graphics detail for Shadows and lights and Grass and foliage; once per game they take detail's level */
+    private static void liteSplit(Context c, String titleId) {
+        SharedPreferences p = of(c);
+        String done = gameKey("lite_split9", titleId);
+        if (p.getBoolean(done, false)) return;
+        String detail = p.getString(gameKey("lite_detail", titleId), null);
+        SharedPreferences.Editor e = p.edit().putBoolean(done, true);
+        if (detail != null) for (String g : new String[] {"light", "grass"}) if (!p.contains(gameKey("lite_" + g, titleId))) e.putString(gameKey("lite_" + g, titleId), detail);
+        e.commit();
+    }
     static void lite(Context c, String titleId, String group, String level) { put(c, gameKey("lite_" + group, titleId), level == null || level.isEmpty() ? null : level); }
     /** Game settings › Graphics › Snapdragon 865 tuning: on, off, or "" = on where the chip is one (Sd865.found) */
     static String sd865(Context c, String titleId) { return of(c).getString(gameKey("sd865", titleId), ""); }

@@ -166,7 +166,8 @@ static void mkw_gfxcfg_gate(uint64_t *r, int param) {
 // The light rig limits (found 2026-12-04). main+0xb88c60 makes a renderer at boot and passes it, as options (main+0xb88c20: key, value), the four limits of the same GParam:
 // MaxPointLightRig (+0x3c), MaxPointLightRigObject (+0x40), MaxSpotLightRig (+0x44), MaxSpotLightRigObject (+0x48), each `ldr w2,[x0]` right after its getter. They are the
 // only other fields of the GParam the game reads (LODDistanceRatio and the foliage limit are never read at run time in 1.8.0). A gate sits on the instruction after each load
-// (`add x0,x22,#0x18`, position independent; which limit in the parameter bits 8 up): it logs the value and, with DM_MKW_LIGHT_PCT between 25 and 99, gives the renderer that
+// (`add x0,x22,#0x18`, position independent; which limit in the parameter bits 8 up): it logs the value and, with DM_MKW_LIGHT_PCT between 25 and 99 (a diagnostic only: on the RPF2, 2026-12-16, 10 % crashed the boot at main+0xd8c454 and 25 % crashed when the karts loaded, at main+0x352834,
+// the game's pool of lights on objects sized from these limits running out; RPF2MWK's launcher no longer sets it), gives the renderer that
 // percent of it (rounded down, at least 1). Lights are drawn, not simulated: nothing a race or an online session shares depends on them. The traffic counts (Object
 // sub-config) are left alone on purpose: traffic cars take part in races, and a count of one's own could put an online race out of step with the others'.
 static const char *const g_light_names[4] = { "point light rigs", "point light rigs on objects", "spot light rigs", "spot light rigs on objects" };

@@ -14,14 +14,15 @@ RPF2MWK is an Android app that runs **Mario Kart World** offline, tuned for one 
 
 ## 📊 Performance on the Retroid Pocket Flip 2
 
-Measured with Turnip v27.0.0-R3, the game at 1280x720, Graphics quality on Performance:
+With Turnip v27.0.0-R3:
 
 | | |
 |---|---|
-| Races | **about 37-44 fps**, up to 50 alone on a track |
+| Races on **Ultra performance** (1024x576) | **30-50 fps, stable** |
+| Races on **Performance** (1280x720) | about 37-44 fps, up to 50 alone on a track (measured before 1.0.5's stronger cuts) |
 | Menus | 60 fps |
 | CPU time per frame (recording the frame's draws) | about 7-13 ms at 1,500-1,800 draws, down from 16-17 ms in D2N |
-| GPU time per frame | about 19-23 ms: the GPU is the limit |
+| GPU time per frame (Performance) | about 19-23 ms: the GPU is the limit |
 | Game speed | always full speed: below 60 fps the game catches up instead of running in slow motion |
 
 GPU drivers compared on the same race:
@@ -43,15 +44,37 @@ Hold the game's tile (or open the in-game menu) for its settings; the app's own 
 |---|---|
 | **GPU driver** | Pick Turnip v27.0.0-R3 here. |
 | **Resolution** | The game runs at 1280x720, the lowest the app offers. |
-| **Graphics quality** | One choice for the whole game: **Default** (the game as made), **Balanced** (close to the game's look), **Low**, **Performance** (for the busiest courses), or **Ultra performance**, for the weakest devices: shadows only right beside the camera, the simplest models until very close, little scenery, grass and effects, and a lower resolution (1024x576). |
+| **Graphics quality** | One choice for the whole game, each level clearly lighter than the one before: **Default** (the game as made), **Balanced** (close to the game's look), **Low**, **Performance** (draw distance, models, grass and shadows cut hard), or **Ultra performance**, as far as the game allows: shadows, grass and kart lights nearly gone, the simplest models until very close, little scenery and effects, smaller textures without anisotropic filtering, and a lower resolution (1024x576). |
 | **Frame rate cap** | The highest frame rate the game may run at. |
+| **Prepare again** | Remakes the game's files from your dump. Needed after an app update that changes the graphics settings: the app tells you once, and until then the game starts with its own graphics. Saves and shaders are kept. |
 | **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card; uses up to 4 GB and keeps 4 GB of the phone's storage free. |
+
+**What each Graphics quality level cuts** (×0.5 = half the game's own distance; +1 = one model level simpler; Default is the game as made):
+
+| Part | Balanced | Low | Performance | Ultra performance |
+|---|---|---|---|---|
+| Textures | ×0.85 | ×0.6 | ×0.35 | ×0.1, one size smaller, no anisotropic filtering |
+| Scenery, crowds and people shown | ×0.9 | ×0.7 | ×0.4 | ×0.05 |
+| Shadows (every object and kart) | ×0.85 | ×0.6 | ×0.3 | ×0.05, almost none |
+| Kart lights | ×0.85 | ×0.6 | ×0.3 | ×0.05 |
+| Grass | ×0.85 | ×0.6 | ×0.3 | ×0.05, almost none |
+| Trees and bushes shown | ×0.9 | ×0.7 | ×0.45 | ×0.15 |
+| Scenery models | ×0.85 | ×0.6 | ×0.3, +1 | ×0.05, +3 |
+| Trees' models (stay 3D up close) | ×0.85 | ×0.6 | ×0.35, +1 | ×0.3, +1 |
+| Busy scenes: simpler scenery | ×0.9 | ×0.7, +1 in the heaviest | ×0.45, +1 | ×0.15, +3 |
+| Background traffic | ×0.9 | ×0.7 | ×0.4 | ×0.1 |
+| Far scenery and horizon | ×0.9 | ×0.7 | ×0.4 | ×0.1 |
+| Effects and ambient effects | ×0.85 | ×0.6 | ×0.3 | ×0.05 |
+| Karts and drivers: models / textures | ×0.9 / ×0.85 | ×0.75 / ×0.6 | ×0.5 / ×0.35 | ×0.3 / ×0.1 |
+| Resolution | 1280x720 | 1280x720 | 1280x720 | 1024x576 |
+
+Never cut at any level: the track, items, item boxes, coins, boost panels, gates, enemies, and how far away karts show. The game's own light limits are never lowered either: cutting them crashed the game.
 
 **🎨 Advanced**: safe tweaks to the picture and the frame rate.
 
 | Setting | What it does |
 |---|---|
-| **Graphics** page | Graphics quality for each part on its own, each at Default, Balanced, Low, Performance or Ultra performance: graphics detail (shadows, textures, draw distance, grass), model detail, polygons in busy scenes, far detail, effects and racers. Karts, items, coins, boost panels and the track itself are never cut. It also has the **Snapdragon 865 tuning**: anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth (Auto turns it on on a Snapdragon 865 / 870). |
+| **Graphics** page | Graphics quality for each part on its own, each at Default, Balanced, Low, Performance or Ultra performance: textures and scenery, shadows and lights, grass and foliage, model detail, polygons in busy scenes, far detail, effects and racers. It also has the **Snapdragon 865 tuning**: anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth (Auto turns it on on a Snapdragon 865 / 870). |
 | **Upscaler**, **Full game speed**, **Dynamic resolution**, **Frame generation** | The picture's scaling and sharpness; the game keeps its real speed below 60 fps; and the rest of the speed options. |
 | **RAM saver**, **RAM saver: Ultra** | Keep textures and shaders in a file instead of RAM, and with Ultra leave out the two finest texture levels. Both are on by default on 8 GB devices; turn Ultra off for sharper textures if the game stays stable. |
 
@@ -73,8 +96,9 @@ Hold the game's tile (or open the in-game menu) for its settings; the app's own 
 
 ## 👎 Downs
 
-- **The GPU is the limit**: 30-45 fps in races, not 60. Lighter graphics settings help. A lower resolution (Ultra performance's 1024x576) gave no gain when it was measured on the Retroid Pocket 5, whose GPU is limited by the number of draws more than by pixels.
-- **Free roam**: one test build crashed and once rebooted the device on entering free roam. The suspected cause (a cap on dynamic lights) was removed; this is not confirmed fixed yet.
+- **The GPU is the limit**: 30-50 fps in races, not 60. Lighter graphics settings help; Ultra performance holds 30-50 fps. A lower resolution (Ultra performance's 1024x576) gave no gain when it was measured on the Retroid Pocket 5, whose GPU is limited by the number of draws more than by pixels.
+- **Known issue: level-of-detail on Performance and Ultra performance.** These levels cut the game's detail distances hard, so scenery, trees and objects can pop in late, switch to simpler models close to the camera, or look flat or missing. Use Balanced or Low if it bothers you.
+- **Lights are not cut**: lowering the game's light limits crashed it (at start, or when the karts loaded), so 1.0.9 leaves them as the game made them; Ultra performance cuts shadows and kart lights instead.
 - **Prepare takes a while** the first time, and again after an app update that changes the Graphics table.
 - **8 GB of RAM is tight**: the game uses about 3.5 GB, and long sessions are untested.
 - The load cache takes up to 4 GB of internal storage.
@@ -91,7 +115,7 @@ Hold the game's tile (or open the in-game menu) for its settings; the app's own 
 1. Download the APK from [Releases](../../releases), or build it (see [android/README.md](android/README.md)), and install it.
 2. Install the Turnip driver and select it for the game.
 3. Add your game and let the app **prepare** it once.
-4. In **General › Graphics quality**, start with Balanced; pick Low or Performance if the busiest tracks drop too much.
+4. In **General › Graphics quality**, start with Balanced; pick Low or Performance if the busiest tracks drop too much, or Ultra performance for the steadiest frame rate (30-50 fps).
 5. Play.
 
 ## 📜 Credits and license

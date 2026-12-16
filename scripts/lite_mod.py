@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Lighter-graphics settings made from the player's own RomFS, for a gsys / agl game whose LOD, shadow, effect and grass settings are values in a BYML parameter archive
-(game.tsv lite_archive and lite_cut rows, dm/games/README.md). Each lite_cut row names its group (detail: shadows, textures, scenery draw distance, effects, grass;
-model: mesh LOD distances; polygon: the mesh LOD offset and the busy-scene GPU tiers; far: far models and the horizon; vfx: effects' draw distance and
+(game.tsv lite_archive and lite_cut rows, dm/games/README.md). Each lite_cut row names its group (detail: textures, scenery draw distance; light: shadows and lights;
+grass: grass and foliage draw distance; model: mesh LOD distances; polygon: the mesh LOD offset and the busy-scene GPU tiers; far: far models and the horizon; vfx: effects' draw distance and
 the ambient effects' range and count; racers: the karts' and drivers' own LOD), members of the archive (a regular
-expression searched in the member's name), a key path under them and one value per level (lite, low, ultra, extreme): a factor 0.1 to 1 (a float multiplied, an integer
+expression searched in the member's name), a key path under them and one value per level (lite, low, ultra, extreme): a factor 0.05 to 1 (a float multiplied, an integer
 multiplied and rounded, never under 1 where it was 1 or more: 0 may mean no limit), or +n (an integer added, n 0 to 4). The player picks a level per group; every word changes in place, so the members, the SARC and the decompressed archive keep their sizes (the
 game's resource size table holds them).
 
@@ -25,9 +25,9 @@ import romfs, nup, scene_res as sr   # noqa: E402
 import game   # noqa: E402
 
 LEVELS = ('lite', 'low', 'ultra', 'extreme')   # extreme: Ultra performance, for the weakest devices: every distance at its least (shadows only beside the camera)
-GROUPS = ('detail', 'model', 'polygon', 'far', 'vfx', 'racers')   # LiteMod.GROUPS in the launcher, in this order
+GROUPS = ('detail', 'light', 'grass', 'model', 'polygon', 'far', 'vfx', 'racers')   # LiteMod.GROUPS in the launcher, in this order
 TABLE, BASE = 'words.tsv', 'base.sarc'
-VERSION = 8   # pack.tsv's lite_table row; LiteMod.VERSION: a pack with another asks for Prepare again
+VERSION = 12   # pack.tsv's lite_table row; LiteMod.VERSION: a pack with another asks for Prepare again
 RAW_BLOCK = 128 * 1024   # zstd's largest block
 
 
@@ -39,9 +39,9 @@ def value(text, row):
             if 0 <= n <= 4: return ('add', n)
         else:
             f = float(text)
-            if 0.1 <= f <= 1: return ('mul', f)
+            if 0.05 <= f <= 1: return ('mul', f)
     except ValueError: pass
-    raise sr.Error(f'lite_cut {row}: {text!r} is neither a factor 0.1 to 1 (a cut, never more than the game\'s own) nor +0 to +4')
+    raise sr.Error(f'lite_cut {row}: {text!r} is neither a factor 0.05 to 1 (a cut, never more than the game\'s own) nor +0 to +4')
 
 
 def rows(g):

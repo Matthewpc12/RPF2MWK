@@ -408,6 +408,11 @@ final class GameSettings {
             tweak.add(new Ui.Setting(a, "🎨", Tx.s(R.string.d2n_graphics), v -> a.openLite(g)).value(LitePage.summary(a, id))
                     .status(prep).badge(Tx.s(R.string.game_experimental)).note(Tx.s(R.string.d2n_lite_row_note)).chevron(a));
         }
+        // RPF2MWK: Prepare again in General too (the Storage tab's row: a pack step for what does not fit, such as a Graphics table of an older app)
+        if (g.gameDir != null && Ondevice.isDump(new File(g.gameDir)) && prof != null && Profile.missing(g.titleId, g.name) == null)
+            general.add(new Ui.Setting(a, "🔁", Tx.s(R.string.rpf_prepare_again), v -> { a.page(false); Ondevice.prepare(a, new File(g.gameDir), true); })
+                    .value(Tx.s(R.string.home_remakes_what_does_not_fit)).status(prof.lite && Pack.liteMissing(new File(g.packDir == null ? "" : g.packDir), id) ? Tx.s(R.string.d2n_lite_prepare) : null)
+                    .note(Tx.s(R.string.rpf_prepare_again_note)).chevron(a));
 
         // ---- Speed ----
         if (!Prefs.limited(id) && Prefs.ownRate(a, id)) {   // the host found no limiter it can hold for this game: choices would do nothing (the host's frame limiter holds a limited game)
