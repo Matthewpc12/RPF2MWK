@@ -31,11 +31,11 @@ def lod(ratio):
 
 
 ROWS = [('lite_archive', ARCH),
-        ('lite_cut', 'detail', 'LodInfo2GParam/(?!Driver_)', f'LodShadow/RatioForPerformance/{MODES}', '0.75', '0.5', '0.25'),
-        ('lite_cut', 'detail', 'LodInfo2GParam/', f'LodShadow/RatioForPerformance/{MODES}', '0.9', '0.8', '0.7'),   # reaches Driver_ only: CmnObj's words are the first row's
-        ('lite_cut', 'model', 'LodInfo2GParam/', f'LodMesh/RatioForPerformance/{MODES}', '0.6', '0.4', '0.2'),
-        ('lite_cut', 'model', 'LodInfo2GParam/CmnObj', f'LodMesh/OffsetForPerformance/{MODES}', '+0', '+1', '+2'),
-        ('lite_cut', 'polygon', 'LodInfo2GParam/CmnObj', 'LodMesh/Num', '0.85', '0.7', '0.5')]
+        ('lite_cut', 'detail', 'LodInfo2GParam/(?!Driver_)', f'LodShadow/RatioForPerformance/{MODES}', '0.75', '0.5', '0.25', '0.1'),
+        ('lite_cut', 'detail', 'LodInfo2GParam/', f'LodShadow/RatioForPerformance/{MODES}', '0.9', '0.8', '0.7', '0.6'),   # reaches Driver_ only: CmnObj's words are the first row's
+        ('lite_cut', 'model', 'LodInfo2GParam/', f'LodMesh/RatioForPerformance/{MODES}', '0.6', '0.4', '0.2', '0.1'),
+        ('lite_cut', 'model', 'LodInfo2GParam/CmnObj', f'LodMesh/OffsetForPerformance/{MODES}', '+0', '+1', '+2', '+3'),
+        ('lite_cut', 'polygon', 'LodInfo2GParam/CmnObj', 'LodMesh/Num', '0.85', '0.7', '0.5', '0.3')]
 
 
 def archive(root):
@@ -73,6 +73,9 @@ class LiteMod(unittest.TestCase):
             self.assertEqual(values(mix, CMN, 'LodMesh', 'OffsetForPerformance/*'), [3, 2])   # +2 on 1 and 0
             self.assertEqual(values(mix, DRV, 'LodMesh', 'OffsetForPerformance/*'), [1, 0])   # the row's member filter
             self.assertEqual(values(mix, CMN, 'LodMesh', 'Num'), [105])   # 150 x 0.7
+            ext = lite_mod.compose(s, p, {'detail': 'extreme', 'model': 'extreme'})   # Ultra performance: the fourth value
+            self.assertEqual(values(ext, CMN), [0.1, 10.0, 0.075])
+            self.assertEqual(values(ext, CMN, 'LodMesh', 'OffsetForPerformance/*'), [4, 3])
             self.assertEqual(lite_mod.compose(s, p, {}), s)
             one = [n for n in lite_mod.plan(s, arch, [('vfx', __import__('re').compile('CmnObj'), ['LodMesh', 'OffsetForPerformance', '*'], {lv: ('mul', 0.35) for lv in lite_mod.LEVELS})]) if n[5] == 1]
             self.assertEqual(struct.unpack('<i', one[0][2]['ultra'])[0], 1)   # an integer of 1 or more stays at least 1 (0 may mean no limit)
@@ -89,7 +92,7 @@ class LiteMod(unittest.TestCase):
             arch, cuts = lite_mod.rows(g); p = lite_mod.plan(s, arch, cuts)
             cls = Path(d) / 'cls'
             subprocess.run(['javac', '-Xlint:all', '-Werror', '-encoding', 'UTF-8', '-d', str(cls), str(SRC / 'LiteMod.java'), str(JTEST)], check=True, capture_output=True, text=True)
-            for choice in [{'detail': 'low'}, {'model': 'ultra', 'polygon': 'lite', 'detail': 'lite'}]:
+            for choice in [{'detail': 'low'}, {'model': 'ultra', 'polygon': 'lite', 'detail': 'lite'}, {'model': 'extreme', 'detail': 'extreme'}]:
                 levels = [choice.get(grp, '') for grp in lite_mod.GROUPS]
                 out = Path(d) / 'out'
                 for _ in range(2):   # the second time keeps the file (same choice and table)
@@ -100,8 +103,9 @@ class LiteMod(unittest.TestCase):
 
     def test_factor_out_of_range(self):
         with tempfile.TemporaryDirectory() as d:
-            for bad in [('lite_cut', 'detail', 'X', 'A', '1.5', '0.5', '0.5'), ('lite_cut', 'colour', 'X', 'A', '0.5', '0.5', '0.5'), ('lite_cut', 'X', 'A', '0.5', '0.5', '0.5'),
-                        ('lite_cut', 'detail', 'X', 'A', '+0', '0.5', '0.5'), ('lite_cut', 'detail', 'X', 'A', '+0', '+1', '+9')]:
+            for bad in [('lite_cut', 'detail', 'X', 'A', '1.5', '0.5', '0.5', '0.5'), ('lite_cut', 'colour', 'X', 'A', '0.5', '0.5', '0.5', '0.5'), ('lite_cut', 'X', 'A', '0.5', '0.5', '0.5', '0.5'),
+                        ('lite_cut', 'detail', 'X', 'A', '+0', '0.5', '0.5', '0.5'), ('lite_cut', 'detail', 'X', 'A', '+0', '+1', '+9', '+1'),
+                        ('lite_cut', 'detail', 'X', 'A', '0.5', '0.5', '0.5')]:   # the last: three values, the fourth (extreme) missing
                 with self.subTest(bad=bad), self.assertRaises(sr.Error): lite_mod.rows(t.profile(tempfile.mkdtemp(dir=d), [('lite_archive', ARCH), bad]))
 
     def test_command(self):

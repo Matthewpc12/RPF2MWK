@@ -35,7 +35,7 @@ GPU drivers compared on the same race:
 
 ## ⚙️ Settings
 
-Hold the game's tile (or open the in-game menu) for its settings. They come in three levels:
+Hold the game's tile (or open the in-game menu) for its settings; the app's own Settings page keeps only what is not about the game (controls, display, storage, updates). The game's settings come in three levels:
 
 **⭐ General**: what most players need.
 
@@ -43,7 +43,7 @@ Hold the game's tile (or open the in-game menu) for its settings. They come in t
 |---|---|
 | **GPU driver** | Pick Turnip v27.0.0-R3 here. |
 | **Resolution** | The game runs at 1280x720, the lowest the app offers. |
-| **Graphics quality** | One choice for the whole game: **Default** (the game as made), **Balanced** (close to the game's look), **Low**, or **Performance** (the lightest, for the busiest courses). |
+| **Graphics quality** | One choice for the whole game: **Default** (the game as made), **Balanced** (close to the game's look), **Low**, **Performance** (for the busiest courses), or **Ultra performance**, for the weakest devices: shadows only right beside the camera, the simplest models until very close, little scenery, grass and effects, and a lower resolution (1024x576). |
 | **Frame rate cap** | The highest frame rate the game may run at. |
 | **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card; uses up to 4 GB and keeps 4 GB of the phone's storage free. |
 
@@ -51,7 +51,7 @@ Hold the game's tile (or open the in-game menu) for its settings. They come in t
 
 | Setting | What it does |
 |---|---|
-| **Graphics** page | Graphics quality for each part on its own, each at Default, Balanced, Low or Performance: graphics detail (shadows, textures, draw distance, grass), model detail, polygons in busy scenes, far detail, effects and racers. Karts, items, coins, boost panels and the track itself are never cut. It also has the **Snapdragon 865 tuning**: anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth (Auto turns it on on a Snapdragon 865 / 870). |
+| **Graphics** page | Graphics quality for each part on its own, each at Default, Balanced, Low, Performance or Ultra performance: graphics detail (shadows, textures, draw distance, grass), model detail, polygons in busy scenes, far detail, effects and racers. Karts, items, coins, boost panels and the track itself are never cut. It also has the **Snapdragon 865 tuning**: anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth (Auto turns it on on a Snapdragon 865 / 870). |
 | **Upscaler**, **Full game speed**, **Dynamic resolution**, **Frame generation** | The picture's scaling and sharpness; the game keeps its real speed below 60 fps; and the rest of the speed options. |
 | **RAM saver**, **RAM saver: Ultra** | Keep textures and shaders in a file instead of RAM, and with Ultra leave out the two finest texture levels. Both are on by default on 8 GB devices; turn Ultra off for sharper textures if the game stays stable. |
 
@@ -73,7 +73,7 @@ Hold the game's tile (or open the in-game menu) for its settings. They come in t
 
 ## 👎 Downs
 
-- **The GPU is the limit**: 30-45 fps in races, not 60. Lowering the Graphics page helps, but the game's resolution is already the lowest the app offers (1280x720).
+- **The GPU is the limit**: 30-45 fps in races, not 60. Lighter graphics settings help. A lower resolution (Ultra performance's 1024x576) gave no gain when it was measured on the Retroid Pocket 5, whose GPU is limited by the number of draws more than by pixels.
 - **Free roam**: one test build crashed and once rebooted the device on entering free roam. The suspected cause (a cap on dynamic lights) was removed; this is not confirmed fixed yet.
 - **Prepare takes a while** the first time, and again after an app update that changes the Graphics table.
 - **8 GB of RAM is tight**: the game uses about 3.5 GB, and long sessions are untested.

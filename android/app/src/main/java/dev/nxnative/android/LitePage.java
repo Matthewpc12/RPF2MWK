@@ -10,7 +10,7 @@ import java.util.List;
 
 /**
  * Game settings › Performance › Graphics (a profile with lite_archive): the page of the game's own quality settings and the Snapdragon 865 tuning (Sd865), laid out as Advanced's (AdvancedPage: a header
- * with Back, a card per setting with chips). A preset row sets every setting at once; each setting has Game's own, Lite, Low and Ultra. GameActivity writes the
+ * with Back, a card per setting with chips). A preset row sets every setting at once; each setting has Default, Balanced, Low, Performance and Ultra performance. GameActivity writes the
  * choice at the next start (LiteMod).
  */
 final class LitePage {
@@ -25,7 +25,14 @@ final class LitePage {
         c.add(new String[] {Tx.s(R.string.d2n_lite_lite), "lite"});
         c.add(new String[] {Tx.s(R.string.d2n_lite_low), "low"});
         c.add(new String[] {Tx.s(R.string.d2n_lite_ultra), "ultra"});
+        c.add(new String[] {Tx.s(R.string.rpf_lite_extreme), "extreme"});
         return c;
+    }
+
+    /** Whether every part is at this level (RPF2MWK: Ultra performance everywhere also lowers the resolution, GameActivity) */
+    static boolean allAt(android.content.Context c, String titleId, String level) {
+        for (String g : LiteMod.GROUPS) if (!Prefs.lite(c, titleId, g).equals(level)) return false;
+        return true;
     }
 
     /** The row's value on the game's page: Game's own, a level when all settings share it, else Custom */

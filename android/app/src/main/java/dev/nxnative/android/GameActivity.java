@@ -984,6 +984,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 else try { Mods.addTo(env, LiteMod.overlay(new File(packDir, pack.liteTable), new File(getNoBackupFilesDir(), "lite/" + id), liteChoice).getPath()); liteNote = "[nxlaunch] graphics " + liteChoice; }
                 catch (java.io.IOException | RuntimeException e) { liteNote = "[RED] [nxlaunch] graphics " + liteChoice + " not applied: " + e.getMessage(); }
             }
+            // RPF2MWK: Ultra performance on every part also lowers the game's screen and scene bases to 80 % (mkw_size.c): 1024x576 at Phone 720p, the smallest size that ran
+            // without a restart on the Retroid Pocket 5 (the game note, "Below 1280x720"; 960x540 restarted it twice). Lines of the player's come later and win
+            if (LitePage.allAt(this, id, "extreme")) { env.add("DM_MKW_SCREEN_PCT=80"); env.add("DM_MKW_SCENE_PCT=80"); }
             Mods.addTo(env, ModsUi.overlay(this, id));   // the player's mods (Game settings › Mods), after the Resolution choice's overlay; a DM_ROMFS_OVERLAY line of the user's comes later and wins
             String resNote = resPresets.isEmpty() ? null   // the choice in force, for the log: which preset (or Advanced), and the window and scene it gave
                     : "[nxlaunch] resolution " + Prefs.resolutionChoice(this, id) + (Prefs.resPreset(this, id).isEmpty() ? " (nothing chosen: the earlier settings' match or the default)" : "")

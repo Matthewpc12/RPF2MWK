@@ -656,7 +656,6 @@ public final class MainActivity extends Activity {
 
     // ---- Settings page ----
 
-    private boolean defaultsOpen;   // "Defaults for all games" open (closed at first; kept while the page is rebuilt)
 
     private void buildSettings(LinearLayout target) {
         boolean narrow = getResources().getConfiguration().screenWidthDp < 600;
@@ -843,8 +842,8 @@ public final class MainActivity extends Activity {
         LinearLayout ctl = settingsCard(content);
         Ui.add(content, Ui.section(this, Tx.s(R.string.common_system)), Ui.SECTION_GAP);
         LinearLayout sys = settingsCard(content);
-        // Every default a game inherits and its own page can override: one collapsed group, after the settings that only exist here
-        LinearLayout perf = defaultsGroup(content);
+        // RPF2MWK: one game, whose own page has every graphics setting: the defaults' rows (and the driver and frame generation) are made but never shown, so refreshSettings works unchanged
+        LinearLayout perf = new LinearLayout(this);
         overlayRow = new Ui.Setting(this, "👀", Tx.s(R.string.settings_overlay), v -> overlayItems())
                 .toggle(this, Prefs.overlay(this), (b, on) -> { Prefs.overlay(this, on); refreshSettings(); });
         play.addView(overlayRow.view);
@@ -906,9 +905,9 @@ public final class MainActivity extends Activity {
                 this::refreshSettings)).chevron(this);
         perf.addView(drsRow.view);
         lsfgRow = new Ui.Setting(this, "✨", Tx.s(R.string.settings_frame_generation), v -> frameGen()).chevron(this);
-        play.addView(lsfgRow.view);   // no per-game twin (the in-game panel has it): not a default, so it stays on the page
+        perf.addView(lsfgRow.view);   // RPF2MWK: the game's page has it
         gpuRow = new Ui.Setting(this, "🎮", Tx.s(R.string.common_gpu_driver), v -> GpuDriver.dialog(this, PICK_DRIVER)).chevron(this);   // custom GPU drivers (GpuDriver.java)
-        sys.addView(gpuRow.view);
+        perf.addView(gpuRow.view);   // RPF2MWK: the game's page picks and installs drivers
         timeRow = new Ui.Setting(this, "🕒", Tx.s(R.string.common_time_of_day), v -> TimeOfDay.dialog(this, this::refreshSettings)).chevron(this);   // the clock the next start gives the game (Prefs.timeOverride → DM_TIME)
         sys.addView(timeRow.view);
         Ui.Setting advRow = new Ui.Setting(this, "🛠️", Tx.s(R.string.settings_advanced), null).chevron(this);   // every switch the host offers, by area, with search (AdvancedPage.java)
@@ -955,38 +954,6 @@ public final class MainActivity extends Activity {
         t.setTextIsSelectable(true);
         Ui.add(about, t, 10);
         refreshSettings();
-    }
-
-    /** "Defaults for all games": a closed group (its head is one focusable line, like Advanced on a game's page) whose card keeps its rows as views while closed,
-     *  so refreshSettings and the row fields work the same. Returns the card to add the rows to */
-    private LinearLayout defaultsGroup(LinearLayout content) {
-        LinearLayout head = Ui.row(this);
-        head.setMinimumHeight(dp(44));
-        head.setBackground(Ui.ripple(this, Ui.round(android.graphics.Color.TRANSPARENT, dp(12), 0, 0)));
-        head.addView(Ui.section(this, Tx.s(R.string.common_defaults_for_all_games)), Ui.weight());
-        TextView act = Ui.text(this, "", 13, R.color.bn_accent, 700);
-        act.setPadding(dp(8), 0, dp(4), 0);
-        head.addView(act);
-        ImageView ch = new ImageView(this);
-        ch.setImageDrawable(Ui.icon(this, R.drawable.ic_chevron, R.color.bn_accent));
-        ch.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        head.addView(ch, new LinearLayout.LayoutParams(dp(20), dp(20)));
-        head.setClickable(true);
-        head.setFocusable(true);
-        Ui.add(content, head, Ui.SECTION_GAP);
-        TextView note = Ui.small(this, Tx.s(R.string.settings_each_game_s_page_can));
-        note.setPadding(dp(4), 0, dp(4), 0);
-        Ui.add(content, note, 4);
-        LinearLayout card = settingsCard(content);
-        Runnable show = () -> {
-            card.setVisibility(defaultsOpen ? View.VISIBLE : View.GONE);
-            act.setText(defaultsOpen ? Tx.s(R.string.common_hide) : Tx.s(R.string.settings_show));
-            ch.setRotation(defaultsOpen ? -90 : 90);
-            head.setContentDescription(defaultsOpen ? Tx.s(R.string.home_hide_defaults_for_all_games) : Tx.s(R.string.home_show_defaults_for_all_games));
-        };
-        head.setOnClickListener(v -> { defaultsOpen = !defaultsOpen; show.run(); });
-        show.run();
-        return card;
     }
 
     /** A settings group's card of rows, under its section label */

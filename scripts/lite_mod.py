@@ -3,7 +3,7 @@
 (game.tsv lite_archive and lite_cut rows, dm/games/README.md). Each lite_cut row names its group (detail: shadows, textures, scenery draw distance, effects, grass;
 model: mesh LOD distances; polygon: the mesh LOD offset and the busy-scene GPU tiers; far: far models and the horizon; vfx: effects' draw distance and
 the ambient effects' range and count; racers: the karts' and drivers' own LOD), members of the archive (a regular
-expression searched in the member's name), a key path under them and one value per level (lite, low, ultra): a factor 0.1 to 1 (a float multiplied, an integer
+expression searched in the member's name), a key path under them and one value per level (lite, low, ultra, extreme): a factor 0.1 to 1 (a float multiplied, an integer
 multiplied and rounded, never under 1 where it was 1 or more: 0 may mean no limit), or +n (an integer added, n 0 to 4). The player picks a level per group; every word changes in place, so the members, the SARC and the decompressed archive keep their sizes (the
 game's resource size table holds them).
 
@@ -14,7 +14,7 @@ which is what the resource size table checks), and passes it as DM_ROMFS_OVERLAY
 <out>/<game name>-<name>.zip laid out as romfs/<archive path>, compressed, one combination (--detail … --far) or every group at each level. Nothing of the game is in this
 repository: all of it is made from the player's dump and stays with it.
 
-Usage: lite_mod.py <romfs> <out dir> [--game ID] [--show] [--detail L] [--model L] [--polygon L] [--far L]   (L: off, lite, low, ultra)
+Usage: lite_mod.py <romfs> <out dir> [--game ID] [--show] [--detail L] [--model L] [--polygon L] [--far L]   (L: off, lite, low, ultra, extreme)
   <romfs>: a RomFS folder, a RomFS image, or a .nup's <file>.nup:update/<version>/romfs (dm/tools/romfs.py). --show lists every word and what each level writes. Exit 1 on error."""
 import argparse, os, re, struct, sys, zipfile
 from pathlib import Path
@@ -24,10 +24,10 @@ sys.path.insert(0, str(HERE.parent / 'dm/tools')); sys.path.insert(0, str(HERE.p
 import romfs, nup, scene_res as sr   # noqa: E402
 import game   # noqa: E402
 
-LEVELS = ('lite', 'low', 'ultra')
+LEVELS = ('lite', 'low', 'ultra', 'extreme')   # extreme: Ultra performance, for the weakest devices: every distance at its least (shadows only beside the camera)
 GROUPS = ('detail', 'model', 'polygon', 'far', 'vfx', 'racers')   # LiteMod.GROUPS in the launcher, in this order
 TABLE, BASE = 'words.tsv', 'base.sarc'
-VERSION = 6   # pack.tsv's lite_table row; LiteMod.VERSION: a pack with another asks for Prepare again
+VERSION = 7   # pack.tsv's lite_table row; LiteMod.VERSION: a pack with another asks for Prepare again
 RAW_BLOCK = 128 * 1024   # zstd's largest block
 
 
