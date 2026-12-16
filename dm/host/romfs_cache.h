@@ -62,6 +62,9 @@ static int rc_copy(int64_t k, const char *rel) {
             o += (uint64_t)r;
         }
     }
+    // On disk before the rename: renamed unflushed, a power loss or a system restart leaves the name with zeros (RPF2MWK 1.0.2: 14 models and textures read
+    // as zeros after the phone restarted, then the game crashed)
+    if (ok && fsync(fd)) ok = 0;
     if (close(fd)) ok = 0;
     if (!ok || rename(tmp, dst)) { unlink(tmp); LOG("[RED] fs load cache: %s not copied (%s): filling stopped", rel, strerror(errno ? errno : EIO)); return 0; }
     g_rc.used += x->b; g_rc.files++;
@@ -96,7 +99,7 @@ static void rc_setup(int mi) {
     mount_t *m = &g_mnt[mi];
     if (!base || !*base || !m->img || g_rc.mi >= 0) return;   // the first image mount of the game's own files (Mario Kart World: "content")
     struct stat st; if (fstat(m->img->fd, &st)) return;
-    char key[96]; snprintf(key, sizeof key, "%llx-%llx-%llx", (unsigned long long)st.st_size, (unsigned long long)st.st_mtime, (unsigned long long)m->img->n);
+    char key[96]; snprintf(key, sizeof key, "v2-%llx-%llx-%llx", (unsigned long long)st.st_size, (unsigned long long)st.st_mtime, (unsigned long long)m->img->n);   // v2: copies flushed before their rename (an older folder may hold zeros: removed below)
     { char b[1100]; snprintf(b, sizeof b, "%s/", base);   // with its parents (the launcher's romfs-cache/ is new)
       if (!rc_mkdirs(b)) { LOG("[RED] fs load cache: cannot make %s (%s): off", base, strerror(errno)); return; } }
     DIR *d = opendir(base); struct dirent *de;
