@@ -983,7 +983,10 @@ final class Ondevice {
                 File pd = f.packDir;
                 String lp = PackCheck.shaders(pd, r.titleId);
                 String env = Prefs.layerEnv(a, r.titleId);
-                boolean code = f.build != null || again && !Boolean.TRUE.equals(f.code), shaders = lp != null;
+                // D2N: a pack without the Graphics overlays its profile asks for (Pack.liteMissing: made before them, or before Model detail) runs its code and pack steps
+                // again, which make them from the dump (pack_android.py lite_overlays); its shaders are kept. Only on Prepare: a card's automatic update never starts it
+                boolean lite = !card && Pack.liteMissing(pd, r.titleId);
+                boolean code = f.build != null || lite || again && !Boolean.TRUE.equals(f.code), shaders = lp != null;
                 // Shaders are the player's choice whenever the game plays without them (ShaderState.need): the layer builds them all as it runs (Pack.shadersOnDemand), or
                 // the host plays an older library of the pack meanwhile (the layer filling what it lacks when it covers the game). A code update keeps that library: the
                 // shaders depend on the profile's shader inputs, not on the code. Only a pack nothing can play needs the shaders
@@ -993,7 +996,7 @@ final class Ondevice {
                 ShaderState.Need need = ShaderState.need(onLayer, older, code, shaders);
                 if (need == ShaderState.Need.NOTHING) { adopt(r, pd, false, false); return; }
                 if (card && need == ShaderState.Need.CODE_AND_SHADERS) return;   // an automatic update never starts a whole Prepare: the card says what is needed
-                String why = (f.build != null ? f.build + "\n\n" : again && code ? Tx.s(R.string.prepare_the_pack_s_game_code_2) : "") + (lp != null ? lp + "\n\n" : "");
+                String why = (f.build != null ? f.build + "\n\n" : lite ? Tx.s(R.string.d2n_lite_pack_missing) + "\n\n" : again && code ? Tx.s(R.string.prepare_the_pack_s_game_code_2) : "") + (lp != null ? lp + "\n\n" : "");
                 int delta = shaders ? deltaShaders(pd, r.titleId) : -1;
                 String minutes = ShaderLibs.minutesText(delta >= 0 ? delta : Profile.of(r.titleId).shaderTotal);
                 if (need == ShaderState.Need.CODE_SHADERS_OPTIONAL) {

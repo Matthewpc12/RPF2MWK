@@ -798,6 +798,35 @@ static int hold60_on(void) {
 // vsyncs, each shown as soon as it is ready, and a late frame's time is paid back one extra step a frame (game time = real time down to 30 fps) instead of the hold going to 2
 int dm_fps_hold60(void) { return PLAT_ANDROID && hold60_on(); }
 static struct { int32_t game, mine; uint8_t ours; int nlog; } g_st[NROWS];   // ours: the mode in is the host's (mine); game: the game's own, given back
+// Full game speed at any frame rate (D2N): at 60 or no cap, where the game's own mode is 0, presentation follows the host's tick (DM_PRESENT_INTERVAL=display: the present
+// interval the count sets does not pace the frames) and Full game speed is on (DM_FPS_DECOUPLE, sead_rate_on), the steps a frame are the time that frame took, in 1/60 s
+// steps, the rounding carried to the next (in place of the game's pick, which only sees its own CPU and GPU spans, and of Hold 60 fps's one step a frame): at
+// 45 fps one frame in three runs two steps, so game time = real time at any rate down to 20 fps (STEPS_MAX), and the frame rate stays the work's own (no drop to 30). With the
+// interval pacing the presents (game mode) a two-step frame would wait two vsyncs and owe as much again: the game's own pick (a drop to 30) is right there, and Hold 60 fps
+// keeps its old form (one step a frame: a long frame plays slower). The game's other modes stay (2: its 30 fps form for three or four players). A spike's leftover time is
+// carried (up to 0.1 s) and paid on the next frames; a frame over 0.25 s (a load) drops it. Below 20 fps on average the game slows down
+static int32_t steps_owed(double dt, double *debt) {
+    if (dt > 0.25) { *debt = 0; return STEPS_MAX; }   // a load or a pause: no catching up afterwards
+    double want = dt + *debt;
+    int32_t n = (int32_t)(want * 60 + 0.5);
+    if (n < 1) n = 1;
+    if (n > STEPS_MAX) n = STEPS_MAX;
+    *debt = want - n / 60.0;   // a spike's time left over is paid on the next frames (phone run 2026-12-15: dropping it lost 3-5 % at 26-35 fps)
+    if (*debt > 0.1) *debt = 0.1;
+    if (*debt < -1.0 / 60) *debt = -1.0 / 60;
+    return n;
+}
+static int steps_display(void) {
+    if (g_sead_display < 0) { const char *m = getenv("DM_PRESENT_INTERVAL"); g_sead_display = m ? !strcmp(m, "display") : DM_GAME_PRESENT_DISPLAY; }
+    return g_sead_display;
+}
+static struct { struct timespec last; double debt, wall; int nlog; uint32_t steps, frames; } g_owe[NROWS];
+static _Atomic int g_owing;   // the steps follow the frames' time now (steps_tick): presentation may follow the host's tick
+// Whether presentation may follow the host's tick (DM_PRESENT_INTERVAL=display) rather than the interval the game sets (hle_nvn.c present_itv). For a game with a step count
+// row only while its steps follow the frames' time: at a cap of 30 or 20, and in the game's own 30 fps form (three or four players), its count of 2 or 3 is the interval, and
+// frames on the host's tick would step 2 or 3 times 1/60 s a tick (double or triple speed)
+int dm_fps_display_ok(void) { return !steps_row() || atomic_load(&g_owing); }
+
 static int steps_cap(int target) { int c = limit_step(target), l = limit_step(limit_raw()); return l && (!c || l < c) ? l : c; }
 static void steps_tick(const lock_t *L, int r, int target, const char *src) {
     uint64_t obj = row_obj(L); int32_t cur, cnt;
@@ -807,6 +836,19 @@ static void steps_tick(const lock_t *L, int r, int target, const char *src) {
     if (g_st[r].ours && cur != g_st[r].mine) g_st[r].ours = 0;   // the game set its own since (a scene's setup): that is the one to give back
     if (!g_st[r].ours) g_st[r].game = cur;
     if (n <= 1) want = hold60_on() && g_st[r].game == 0 ? 1 : -1;   // 60 or no cap: the game's own mode, or one step a frame where its own is 0 (Hold 60 fps)
+    if (n <= 1 && g_st[r].game == 0 && steps_display() && !sead_rate_on()) want = 1;   // presents on the host's tick, Full game speed off: one step a frame (the game's own pick of 2 would step 1/30 s for a frame on screen 1/60 s)
+    atomic_store(&g_owing, n <= 1 && g_st[r].game == 0 && steps_display());
+    if (n <= 1 && g_st[r].game == 0 && steps_display() && sead_rate_on()) {   // full game speed at any frame rate (steps_owed): the frame's own time in steps, held by STEPS_HOLD
+        struct timespec now; clock_gettime(CLOCK_MONOTONIC, &now);
+        double dt = g_owe[r].last.tv_sec ? (double)(now.tv_sec - g_owe[r].last.tv_sec) + (now.tv_nsec - g_owe[r].last.tv_nsec) / 1e9 : 1.0 / 60;
+        g_owe[r].last = now; want = STEPS_HOLD; n = steps_owed(dt, &g_owe[r].debt);
+        g_owe[r].wall += dt; g_owe[r].steps += (uint32_t)n; g_owe[r].frames++;
+        if (g_owe[r].wall >= 10) {   // every 10 s: the game time handed out against the time that passed (1.00 = full speed)
+            LOG("main: game speed %.2f of real time (%u steps of 1/60 s in %.1f s, %.1f fps)", g_owe[r].steps / 60.0 / g_owe[r].wall, g_owe[r].steps, g_owe[r].wall, g_owe[r].frames / g_owe[r].wall);
+            g_owe[r].wall = 0; g_owe[r].steps = g_owe[r].frames = 0;
+        }
+        if (!g_owe[r].nlog++) LOG("main: %s at full game speed: the steps a frame follow its time (presents on the host's tick, Full game speed on)", L->what);
+    } else g_owe[r].last = (struct timespec){0};
     if (want >= 0) {
         if (want == STEPS_HOLD && cnt != n) { dm_guest_write_prepare(count, sizeof *count); __atomic_store_n(count, n, __ATOMIC_RELAXED); }   // the count before the mode that keeps it
         if (cur != want) {

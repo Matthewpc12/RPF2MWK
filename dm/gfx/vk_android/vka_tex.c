@@ -1874,6 +1874,12 @@ static void vka_tex_prune_locked(void) {
     if (!budget_ns) g_prune_more = 0;
     if (!vktl_prune_due(total_bytes, limit_bytes, vktl_target(limit_bytes, g_img_ws, &cfg, pressed), g_prune_more)) { g_prune_more = 0; return; }
     if (g_prune_dry == cur_frame) return;   // (dry: this frame had nothing to evict; a miss after it finds nothing new)
+    // Settled: the last prune stopped at the working set, over the usual target, and the cache has grown by less than 1/64 of its limit since. Without this a cache whose
+    // working set sits at its limit was pruned in full every frame (all live images walked and sorted, the texture registry looked up) to evict 1-3 images: Mario Kart
+    // World's races, 9% of the replay thread (Retroid Pocket Flip 2, 2026-12-15). Not under memory pressure, nor once the limit has changed
+    static uint64_t settled, settled_lim;
+    if (settled && settled_lim == limit_bytes && !g_prune_more && !pressed && total_bytes < settled + limit_bytes / 64) return;
+    settled = 0;
     if (budget_ns) {
         if (prune_frame != cur_frame) { prune_frame = cur_frame; prune_ns = 0; }
         if (prune_ns >= budget_ns) return;
@@ -1957,6 +1963,7 @@ static void vka_tex_prune_locked(void) {
         }
     }
     if (budget_ns) { prune_ns += now_ns() - t_prune; g_prune_more = cut; }
+    if (!cut && total_bytes > limit_bytes - limit_bytes / 16) { settled = total_bytes; settled_lim = limit_bytes; }
     g_img_evict_n += (uint64_t)pruned; g_img_evict_b += bytes_freed;
     if (pruned) {
         static _Atomic int n; static int was_cut;   // (a prune spread over frames is one line, its first)
@@ -2788,8 +2795,13 @@ static VkSampler sampler_of(const samp_par *p) {
     for (int i = 0; i < g_nsamp; i++) if (!memcmp(&g_samp[i].p, p, sizeof *p)) return g_samp[i].s;
     if (g_nsamp >= (int)g_nsamp_slots) { VRED_ONCE("more than %u distinct samplers", g_nsamp_slots); return VK_NULL_HANDLE; }
     int mip = p->minf >= NVN_MIN_FILTER_NEAREST_MIPMAP_NEAREST;
+    // DM_VK_ANISO / DM_VK_TEX_LOD_BIAS (restart only: samplers are cached) apply only where the game asked for anisotropy, its material textures: a depth pyramid,
+    // a shadow compare or a render-target read never has it, and a sampler's mipLodBias also shifts an explicit LOD (textureLod), which those rely on
+    int cap = VKA_ENV("DM_VK_ANISO", 0);
     float aniso = p->aniso > 1 ? (p->aniso < V.props.limits.maxSamplerAnisotropy ? p->aniso : V.props.limits.maxSamplerAnisotropy) : 1;
-    float bias = p->lod_bias, bl = V.props.limits.maxSamplerLodBias; if (bias > bl) bias = bl; if (bias < -bl) bias = -bl;
+    float bias = p->lod_bias, bl = V.props.limits.maxSamplerLodBias;
+    if (aniso > 1) { if (cap > 0 && aniso > cap) aniso = cap; bias += VKA_ENVF("DM_VK_TEX_LOD_BIAS", 0); }
+    if (bias > bl) bias = bl; if (bias < -bl) bias = -bl;
     int white = p->border[0] > 0.5f && p->border[3] > 0.5f, opaque = p->border[3] > 0.5f;
     VkSamplerCreateInfo ci = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO,
         .magFilter = p->magf == NVN_MAG_FILTER_LINEAR ? VK_FILTER_LINEAR : VK_FILTER_NEAREST,

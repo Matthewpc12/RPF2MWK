@@ -98,7 +98,17 @@ static void ubwc_hint(void) {
 }
 void vka_driver_notes(void) { if (g_ubwc_note[0]) { VLOG("%s", g_ubwc_note); g_ubwc_note[0] = 0; } }   // at device creation, once the log is open
 
+// DM_VK_TILE_MODE=gmem|sysmem (D2N; Advanced › GPU drawing mode): Turnip draws every pass in tiles (gmem) or straight to memory (sysmem) instead of choosing per pass,
+// through its TU_DEBUG (added to the environment's own). Only Turnip reads it: other drivers are unaffected. Set before the driver is loaded, which reads it at instance creation
+static void tile_mode(void) {
+    const char *m = getenv("DM_VK_TILE_MODE");
+    if (!m || (strcmp(m, "gmem") && strcmp(m, "sysmem"))) return;
+    const char *old = getenv("TU_DEBUG"); char v[256];
+    snprintf(v, sizeof v, "%s%s%s", old && *old ? old : "", old && *old ? "," : "", m);
+    setenv("TU_DEBUG", v, 1);
+}
 static void *driver_open(void) {
+    tile_mode();
     const char *drv = getenv("DM_VK_DRIVER");
     if (!drv || !*drv || !strcmp(drv, "system")) return NULL;
     char dir[1024], name[256];

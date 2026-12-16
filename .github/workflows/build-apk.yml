@@ -1,9 +1,9 @@
-# D2N: builds the app's APK on GitHub's Ubuntu runners (android/README.md "Build the APK"), so nothing has to be built by hand.
+# RPF2MWK: builds the app's APK on GitHub's Ubuntu runners (android/README.md "Build the APK"), so nothing has to be built by hand.
 #   1. the on-device packer's stage (android/ondevice/build.sh: CPython for Android, Capstone, lz4, libnxpack, libzbicdec, libcra, the translator and SPIRV-Tools),
 #      cached until one of its sources changes (the cache key below lists them);
-#   2. the APK with Mario Kart World's host, and Mario Kart 8 Deluxe's in test builds (-PnxGames), as its own app (-PnxApp=den: dev.nxnative.android.den, label D2N), so it installs beside
+#   2. the APK with Mario Kart World's host, and Mario Kart 8 Deluxe's in test builds (-PnxGames), as its own app (-PnxApp=rpf2mwk: dev.nxnative.android.rpf2mwk, label RPF2MWK), so it installs beside
 #      Banana Native without replacing it (the package id stays the one of the Banana-Den test builds, so they update in place).
-# The APK is uploaded as the run's artifact "D2N-apk" and published as the pre-release "test-build" (D2N-test.apk).
+# The APK is uploaded as the run's artifact "RPF2MWK-apk" and published as the pre-release "test-build" (RPF2MWK-test.apk).
 name: build-apk
 
 on:
@@ -26,10 +26,10 @@ concurrency:
 
 env:
   NDK_VERSION: 28.2.13676358     # android/app/build.gradle ndkVersion
-  GAMES: 0400C3F00006E000,0100152000022000   # what the releases (a run with a version) carry: Mario Kart World (first: the default game) and, from 2.0.0, Mario Kart 8 Deluxe
-  TEST_GAMES: 0400C3F00006E000,0100152000022000,0100C2500FC20000   # test builds (a push): Mario Kart World (first: the default game), Mario Kart 8 Deluxe and, in bring-up, Splatoon 3
-  APP: den
-  LABEL: D2N
+  GAMES: 0400C3F00006E000   # Mario Kart World only (RPF2MWK does not support Mario Kart 8 Deluxe)
+  TEST_GAMES: 0400C3F00006E000
+  APP: rpf2mwk
+  LABEL: RPF2MWK
 
 defaults:
   run:
@@ -103,13 +103,13 @@ jobs:
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: D2N-apk
+          name: RPF2MWK-apk
           path: android/app/out/nxnative-android-${{ env.APP }}.apk
           if-no-files-found: error
 
       # The APK as a DRAFT release, visible to the repository's owner only (never public until he publishes it):
-      #   a push: the draft "test-build" (D2N-test.apk), replaced at each build;
-      #   a run with a version (X.Y.Z): the draft "vX.Y.Z" (D2N-vX.Y.Z.apk), ready for its notes and Publish; a published release of that tag is never touched.
+      #   a push: the draft "test-build" (RPF2MWK-test.apk), replaced at each build;
+      #   a run with a version (X.Y.Z): the draft "vX.Y.Z" (RPF2MWK-vX.Y.Z.apk), ready for its notes and Publish; a published release of that tag is never touched.
       - name: Draft release
         if: github.ref == 'refs/heads/android'
         env:
@@ -118,7 +118,7 @@ jobs:
         run: |
           set -e
           src="android/app/out/nxnative-android-${APP}.apk"
-          if [ -n "$VERSION" ]; then tag="v$VERSION"; name="D2N v$VERSION"; asset="D2N-v$VERSION.apk"; else tag="test-build"; name="D2N test build (draft)"; asset="D2N-test.apk"; fi
+          if [ -n "$VERSION" ]; then tag="v$VERSION"; name="RPF2MWK v$VERSION"; asset="RPF2MWK-v$VERSION.apk"; else tag="test-build"; name="RPF2MWK test build (draft)"; asset="RPF2MWK-test.apk"; fi
           cp "$src" "$asset"
           notes=".github/release-notes/$tag.md"   # the release's text, written ahead (the owner only publishes)
           if [ -f "$notes" ]; then notesarg=(--notes-file "$notes"); else notesarg=(--notes "Draft built from ${GITHUB_SHA::7}."); fi

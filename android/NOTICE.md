@@ -126,13 +126,6 @@ from Recompia revision `75dae2f2ccdada74e6b8ba12ea7de30560a84221`, whose file ca
 The Android adaptation keeps the game's original aspect field and corrects its completed projection. The GPL implementation lives under
 `dm/host/android/` so the Mac and iPhone host builds do not include it; the MIT files retain their own license.
 
-**Banana-Den's Nextendo Network support is GPL-3.0-or-later.** [`dm/host/hle_nextendo.c`](../dm/host/hle_nextendo.c) (with its hooks in `hle_net.c`, `hle_offline.c`, `hle_account.c`
-and `hle_friends.c`) and the launcher's [`Nextendo.java`](app/src/main/java/dev/nxnative/android/Nextendo.java) and `NextendoService.java` follow
-[mkwmp](https://github.com/anarqz/mkwmp) by anarqz (GPL-3.0-or-later) for Mario Kart World on Nextendo Network: the name rules, the account id and the id token's claims
-(`native/probe/src/nextendo.c`), the addrinfo, msghdr and certificate layouts and the socket answers (`native/probe/src/npln.c`), the PEM reader (`native/probe/src/lobby_ca.c`) and the
-sign-in flow (`docs/contracts/NEXTENDO_API.md`), rewritten for this host's takeovers. Thanks to them. Nextendo Network is an independent community service; Banana-Den is not
-affiliated with it, with Nintendo, nxnative or Eden.
-
 ## Peanuts Native
 
 A graphics fix for Mario Kart 8 Deluxe comes from Peanuts Native (https://github.com/igawa6/peanuts-native, MIT License, Copyright (c) 2026 seedds): a GPU-drawn image that outlives its texture object for two frames (`dm/gfx/vk_android/vka_tex.c`, `linger_*`, from 835bf7a3).

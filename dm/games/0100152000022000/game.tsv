@@ -22,7 +22,7 @@ render_cond	on
 
 # ---- Versions ----
 # both merged update copies are extracted; the base game's own build IDs are added when needed
-# D2N registers update 4.0.1 only (Nextendo asks for it): the shader tables below come from a dump of 4.0.1 (2026-12-06). 4.0.0 (v1441792, main 2c336a9b...) is upstream's other row.
+# D2N registers update 4.0.1 only: the shader tables below come from a dump of 4.0.1 (2026-12-06). 4.0.0 (v1441792, main 2c336a9b...) is upstream's other row.
 build	v1507328	4.0.1	main=158c0c7399aabd7bf83795c2ef3484c7	subsdk0=d9de423efc1512328c3c05378c7cb031	sdk=ba520906609c503227871a314a94fb5f
 package	v1507328
 shader_versions	v1507328

@@ -2,7 +2,7 @@
 
 Update 12.0.0 (v2818048) over the base game, SDK 20.5.32, Nintendo EPD's sead / agl / gsys engine on NVN, with Pia and NPLN for online play. The ExeFS loads `main` and `sdk`. The tested build packed three DLC packages. This is a provisional Mac profile; online play stays off, as everywhere in this repository.
 
-**D2N on Android (bring-up, 2026-12-11).** D2N's test builds carry this profile, registered for update 12.0.0 (the version Nextendo asks for). The shader tables (`shader_map.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`) come from a full split on a Retroid Pocket 6 of a `.nup` of the base game and update 12.0.0, without add-on content: 27,287 shaders (10,604 vertex, 16,477 pixel, 86 compute, 120 geometry), 20,312 variation pairs, in 4 min 28 s. The Mac profile's 31,224 included three DLC packages; a dump with the DLC may have shaders these tables lack (open). Online play goes through Nextendo (Pia and NPLN, as Mario Kart World).
+**D2N on Android (bring-up, 2026-12-11).** D2N's test builds carry this profile, registered for update 12.0.0. The shader tables (`shader_map.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`) come from a full split on a Retroid Pocket 6 of a `.nup` of the base game and update 12.0.0, without add-on content: 27,287 shaders (10,604 vertex, 16,477 pixel, 86 compute, 120 geometry), 20,312 variation pairs, in 4 min 28 s. The Mac profile's 31,224 included three DLC packages; a dump with the DLC may have shaders these tables lack (open).
 
 | Module | NSO build ID |
 |---|---|

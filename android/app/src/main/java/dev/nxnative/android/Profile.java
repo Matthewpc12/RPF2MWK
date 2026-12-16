@@ -39,6 +39,7 @@ final class Profile {
     String skipLayers = "";   // game.tsv skip_layers (build.gradle skipLayersOf): pixel shader keys whose draws the Speedhack setting drops (Prefs.skipLayersGame), "" = not offered
     String presetFrom = "";   // game.tsv res_preset_from rows (build.gradle presetFromOf): "<old id>=<id>", ';' between them; a stored Resolution that the profile no longer has takes the id it maps to (ResPresets.mapStored)
     boolean cheats;   // game.tsv has cheats rows (build.gradle; Prepare puts the files into the pack): Game settings › Cheats and the in-game panel's Cheats section (Cheats.java)
+    boolean lite;   // game.tsv lite_archive: Game settings › Graphics detail, the pack's lite overlays (scripts/lite_mod.py: the game's own LOD and shadow distances cut)
     boolean mods;   // game.tsv mods 1: Game settings › Mods, folders of replacement files laid over the RomFS (Mods, ModsUi)
     boolean timeOfDay;   // game.tsv time_of_day 1: a day/night cycle that follows the user clock; the Game tab gets the Time of day row (TimeOfDay)
     boolean linkPlay;   // game.tsv link_play 1: offer the opt-in phone-to-PC join settings (LinkPlay); absent means no row.
@@ -522,6 +523,7 @@ final class Profile {
             p.timeOfDay = c.length > 29 && c[29].equals("1");
             p.cheats = c.length > 30 && c[30].equals("1");
             p.mods = c.length > 31 && c[31].equals("1");
+            p.lite = c.length > 32 && c[32].equals("1");
             out.add(p);
         }
         return Collections.unmodifiableList(out);

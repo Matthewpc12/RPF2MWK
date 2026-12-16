@@ -92,7 +92,7 @@
     <string name="home_allow">허용</string>
     <string name="home_allow_file_access">파일 액세스 허용</string>
     <string name="home_back_up_saves">세이브 백업</string>
-    <string name="home_banana_native">D2N</string>
+    <string name="home_banana_native">RPF2MWK</string>
     <string name="home_continue_preparing">계속 준비</string>
     <string name="home_copy_into_the_app">앱으로 복사</string>
     <string name="home_delete">삭제</string>
@@ -554,7 +554,7 @@
     <string name="err_save_busy">%1$s의 세이브 백업 또는 복원이 아직 진행 중이에요. 끝나면 플레이가 시작돼요.</string>
     <string name="err_pack_busy">%1$s 팩의 내보내기 또는 가져오기가 아직 진행 중이에요. 끝나면 플레이가 시작돼요.</string>
     <string name="err_no_app_can_open">%1$s을(를) 열 수 있는 앱이 없어요</string>
-    <string name="settings_adb_control_warning">켜져 있는 동안에는 adb와 이 휴대폰의 다른 앱이 묻지 않고 D2N 런처를 통해 게임을 추가하고, 준비를 시작하고, GPU 드라이버를 설치하거나 선택할 수 있어요. GPU 드라이버는 게임 안에서 실행되는 코드예요. adb를 사용할 때만 켜고, 다 쓰면 다시 끄세요.</string>
+    <string name="settings_adb_control_warning">켜져 있는 동안에는 adb와 이 휴대폰의 다른 앱이 묻지 않고 RPF2MWK 런처를 통해 게임을 추가하고, 준비를 시작하고, GPU 드라이버를 설치하거나 선택할 수 있어요. GPU 드라이버는 게임 안에서 실행되는 코드예요. adb를 사용할 때만 켜고, 다 쓰면 다시 끄세요.</string>
     <string name="home_pick_dump_folder_again">%1$s의 덤프 폴더를 다시 선택하세요</string>
     <string name="err_no_game_in_folder">%1$s 안에 main.npdm(base/exefs/, updates/&lt;version&gt;/exefs/ 또는 exefs/), .nup 파일, 게임 폴더가 없어요. 게임 자체 폴더, .nup 파일, 또는 게임들이 들어 있는 폴더를 선택하세요.</string>
     <string name="err_nup_rename">%1$s: 이름이 \".nup\" 또는 \".nsp\"(소문자)로 끝나도록 바꿔 주세요. 게임과 도구는 그 이름만 읽어요.</string>
@@ -663,7 +663,7 @@
     <string name="game_no_zip_assets">%1$s: 릴리스에 .zip 파일이 없어요</string>
     <string name="game_not_installed_reason">설치 안 됨: %1$s</string>
     <string name="game_installed_and_picked">%1$s 설치 및 선택됨</string>
-    <string name="settings_banana_native_version">D2N %1$s</string>
+    <string name="settings_banana_native_version">RPF2MWK %1$s</string>
     <string name="settings_version_is_available">%1$s 버전을 사용할 수 있어요</string>
     <string name="settings_you_have_install_over">현재 %1$s 버전이에요. 덮어서 설치해도 세이브, 팩, 설정은 유지돼요.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · 출처: %3$s</string>
@@ -694,7 +694,7 @@
         <item>다크</item>
     </string-array>
     <string-array name="arr_background">
-        <item>D2N</item>
+        <item>RPF2MWK</item>
         <item>단색</item>
         <item>내 그림</item>
     </string-array>
@@ -1401,19 +1401,8 @@
     <string name="settings_build_preview_channel">현재 채널은 %1$s입니다. 안정판 v%2$s가 나오면 앱이 그 버전으로 옮겨 줍니다.</string>
     <string name="settings_build_hotfix">핫픽스(v%1$s)를 사용 중입니다. 주간 릴리스 사이의 작은 수정입니다. 다음 주간 릴리스에 포함됩니다.</string>
     <string name="home_moved_title">업데이트가 새 총괄 관리자에게 이전됩니다</string>
-    <string name="home_moved_body">다음 D2N 릴리스는 앞으로 새 관리자가 빌드하고 서명합니다. 새 앱으로 한 번 설치하면 이후 업데이트를 그곳에서 받습니다. 이전 버전은 계속 작동합니다. 프로젝트 페이지를 확인하세요.</string>
+    <string name="home_moved_body">다음 RPF2MWK 릴리스는 앞으로 새 관리자가 빌드하고 서명합니다. 새 앱으로 한 번 설치하면 이후 업데이트를 그곳에서 받습니다. 이전 버전은 계속 작동합니다. 프로젝트 페이지를 확인하세요.</string>
     <string name="home_moved_open">프로젝트 페이지 열기</string>
-    <!-- D2N / Nextendo -->
-    <string name="nextendo_account">Nextendo 계정</string>
-    <string name="nextendo_not_signed_in">로그인하지 않음: 탭하여 Nextendo 계정으로 로그인</string>
-    <string name="nextendo_signed_in_as">%1$s(으)로 로그인됨</string>
-    <string name="nextendo_opening_browser">브라우저에서 Nextendo 로그인 페이지를 여는 중…</string>
-    <string name="nextendo_sign_out">로그아웃</string>
-    <string name="nextendo_play_online">Nextendo에서 온라인 플레이</string>
-    <string name="nextendo_play_online_note">Mario Kart World의 온라인 모드는 Nextendo Network를 사용합니다. 끄면 게임은 오프라인으로 유지됩니다. 온라인 플레이에는 게임 버전 1.9.0이 필요합니다. Nextendo는 더 이상 1.8.0을 받지 않으며, 1.8.0은 오프라인에서 계속 작동합니다.</string>
-    <string name="d2n_goal">설정에서 Nextendo에 로그인한 뒤 온라인으로 레이스하세요. 도움말과 소식은 DEN의 Discord에 있습니다.</string>
-    <string name="d2n_discord">DEN Discord</string>
-    <string name="d2n_discord_note">도움말, 버그, 소식: D2N 지원은 그곳에서만</string>
-    <string name="d2n_project">D2N 프로젝트</string>
+    <string name="d2n_project">RPF2MWK 프로젝트</string>
     <string name="d2n_project_note">프로젝트 페이지: 목표, 설치, 크레딧 (Banana Native 기반)</string>
 </resources>

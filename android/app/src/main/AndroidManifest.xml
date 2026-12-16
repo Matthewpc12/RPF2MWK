@@ -105,7 +105,6 @@
             android:authorities="${applicationId}.logs"
             android:exported="false"
             android:grantUriPermissions="true" />
-        <!-- Banana-Den: keeps the process up while the Nextendo sign-in page is in the browser (NextendoService); FOREGROUND_SERVICE permissions: src/ondevice/AndroidManifest.xml -->
         <!-- D2N: Mario Kart World on the home screen with its own picture (GameWidget) -->
         <receiver
             android:name=".GameWidget"
@@ -116,14 +115,5 @@
             </intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/d2n_game_widget_info" />
         </receiver>
-        <!-- D2N: friends' new messages with the app closed, every 15 minutes (ChatNotify.Job) -->
-        <service
-            android:name=".ChatNotify$Job"
-            android:exported="false"
-            android:permission="android.permission.BIND_JOB_SERVICE" />
-        <service
-            android:name=".NextendoService"
-            android:exported="false"
-            android:foregroundServiceType="dataSync" />
     </application>
 </manifest>

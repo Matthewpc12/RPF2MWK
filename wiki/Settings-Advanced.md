@@ -28,6 +28,24 @@ Rows you set are written into the log of the next run (`[adv]` lines), so a shar
 - **When to toggle:** raise it when the picture is too soft, lower it when the game is too slow.
 - **Default:** Auto, which is 50 %.
 
+### Anisotropic filtering
+- **What it does:** caps the texture filtering the game asks for on its surfaces: Off, 2x, 4x or 8x. Only the game's own filtered material textures change.
+- **When to toggle:** on an older GPU (Snapdragon 865 handhelds such as the Retroid Pocket 5 and Flip 2) when the game is slow or runs hot. Off saves the most.
+- **What to expect:** ground and walls seen at a shallow angle look blurrier. Not measured on every game.
+- **Default:** Auto, the game's own filtering.
+
+### Texture detail
+- **What it does:** makes the game's surface textures read a coarser level: Lower (+0.5), Low (+1) or Lowest (+2). Shadows, depth and post-processing are left alone.
+- **When to toggle:** on an older GPU when the game is slow; use it with Anisotropic filtering Off and a smaller Render size.
+- **What to expect:** textures look softer. Not measured on every game.
+- **Default:** Auto, full detail.
+
+### GPU drawing mode (Turnip)
+- **What it does:** makes a Turnip driver draw every pass in tiles, or straight to memory, instead of choosing for each pass. Other drivers ignore it.
+- **When to toggle:** when the GPU is what limits the frame rate; try each mode in the same race and keep the faster one.
+- **What to expect:** either mode can be faster or slower depending on the game. Not measured on every game.
+- **Default:** Auto, the driver chooses.
+
 ### Mesh prepass workaround
 - **What it does:** draws some depth-only model passes another way, a workaround for spikes and flicker on models with Qualcomm's driver.
 - **When to toggle:** when the picture shows spikes or flicker on models.

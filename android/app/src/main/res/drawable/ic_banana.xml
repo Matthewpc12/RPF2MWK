@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- D2N: the background's motif, DEN's three linked dots (the file keeps its name: BananaBackgroundView tiles it) -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
-    <path android:pathData="M10,27 L24,22 L38,26" android:fillColor="#00000000" android:strokeColor="#5515804A" android:strokeWidth="1.5" />
-    <path android:pathData="M10,27 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" android:fillColor="#882EF08A" />
+    <path android:pathData="M10,27 L24,22 L38,26" android:fillColor="#00000000" android:strokeColor="#557C3AED" android:strokeWidth="1.5" />
+    <path android:pathData="M10,27 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" android:fillColor="#88A77BFF" />
     <path android:pathData="M24,22 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" android:fillColor="#88B9F34F" />
     <path android:pathData="M38,26 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" android:fillColor="#8829CDEA" />
 </vector>

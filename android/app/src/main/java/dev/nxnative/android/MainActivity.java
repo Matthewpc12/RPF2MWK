@@ -61,6 +61,7 @@ public final class MainActivity extends Activity {
     private String usersEdit;   // the player whose own page it shows, else the page of all players
     private boolean advancedOpen;   // the Advanced page (AdvancedPage) is open over Settings or a game's page
     private String advancedTitleId, advancedName;   // its game (null: Settings' page for every game)
+    private Game liteGame;   // D2N: in place of Advanced, a game's Graphics page (LitePage) is open over its page
     private Game settingsGame;   // the game whose settings page shows (GameSettings), else null
     private boolean merged;   // the list's duplicates were merged (Game.collapse) since this activity started
     private File pendingGame;   // a game folder (or .nup) waiting for its pack folder
@@ -117,14 +118,23 @@ public final class MainActivity extends Activity {
     /** Home ↔ Settings */
     /** The Advanced page in place of the current one (AdvancedPage); Back returns to it */
     void openAdvanced(String titleId, String name) {
+        liteGame = null;
         advancedOpen = true;
         advancedTitleId = titleId;
         advancedName = name;
         build();
     }
 
+    /** D2N: a game's Graphics page (LitePage), opened and closed as the Advanced page is */
+    void openLite(Game g) {
+        advancedOpen = true;
+        liteGame = g;
+        build();
+    }
+
     private void closeAdvanced() {
         advancedOpen = false;
+        liteGame = null;
         build();
         if (resumed) onResumeViews();
     }
@@ -297,7 +307,8 @@ public final class MainActivity extends Activity {
         LinearLayout content = home || wide && !advancedOpen && !usersPage ? Ui.page(this, frame, 4000, false, true) : Ui.page(this, frame, 640);
         poppedText = null;
         if (settingsGame != null) for (Game x : Game.load(this)) if (x.gameDir.equals(settingsGame.gameDir)) { settingsGame = x; break; }   // its folders as they are now (Folders, Import pack)
-        if (advancedOpen) { accessCard = null; gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
+        if (advancedOpen && liteGame != null) { accessCard = null; gameBox = null; overlayRow = null; LitePage.build(this, content, liteGame, this::closeAdvanced); }
+        else if (advancedOpen) { accessCard = null; gameBox = null; overlayRow = null; AdvancedPage.build(this, content, advancedTitleId, advancedName, this::closeAdvanced); }
         else if (settingsGame != null) { accessCard = null; gameBox = null; overlayRow = null; GameSettings.build(this, content, settingsGame, this::gameSettingsAgain, () -> page(false)); }
         else if (usersPage) { accessCard = null; gameBox = null; overlayRow = null; UsersUi.build(this, content, usersEdit); }
         else if (settingsPage) buildSettings(content);
@@ -383,9 +394,7 @@ public final class MainActivity extends Activity {
     private String poppedLine(long n) { return "Bananas Popped: " + java.text.NumberFormat.getIntegerInstance().format(n); }
 
     /** The player wiki (its pages are written and kept up to date on the project's site, so the app links to it and keeps no copy) */
-    static final String WIKI_URL = "https://github.com/Dmr77680/D2N";   // D2N: the project's page (its README: the goal, setup, Nextendo)
-    static final String DISCORD_URL = "https://discord.gg/HDtjKcE8SY";   // D2N: support is on DEN's Discord only
-    static final String NEXTENDO_URL = "https://nextendo.network";
+    static final String WIKI_URL = "https://github.com/Matthewpc12/RPF2MWK";   // the project's page
 
     // ---- Home: the games as one row of artwork tiles, a dock of round buttons under it, and under the dock what is selected (as the console's home screen) ----
 
@@ -424,7 +433,6 @@ public final class MainActivity extends Activity {
         top.addView(dock(), new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(48)));
         content.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(52)));
         if (!BuildConfig.NX_MOVED_TO.isEmpty()) Ui.add(content, movedCard(), 8);   // the project's hand-over: never dismissed, in every language
-        Ui.add(content, d2nCard(), 8);   // D2N: what the app is for, Nextendo and the Discord
         accessCard = accessCard();
         Ui.add(content, accessCard, 8);
         Ondevice.attach(this);   // a game being prepared: its tile carries the ring, the card is only in the job's sheet (never added to Home)
@@ -483,8 +491,6 @@ public final class MainActivity extends Activity {
         LinearLayout.LayoutParams up = new LinearLayout.LayoutParams(dp(36), dp(36));
         up.leftMargin = up.rightMargin = dp(3);
         dockRow.addView(userButton, up);
-        dockRow.addView(dockButton(R.drawable.ic_friends, Tx.s(R.string.d2n_friends), false, v -> FriendsUi.show(this)));   // D2N: friends and chat
-        dockRow.addView(dockButton(R.drawable.ic_wiki, Tx.s(R.string.d2n_discord), false, v -> openLink(DISCORD_URL)));   // D2N: DEN's Discord, where support is
         settingsButton = dockButton(R.drawable.ic_settings, Tx.s(R.string.home_settings), false, v -> page(true));
         FrameLayout sb = new FrameLayout(this);   // the button with the update dot in its corner
         sb.setLayoutParams(settingsButton.getLayoutParams());
@@ -627,50 +633,6 @@ public final class MainActivity extends Activity {
             ViewGroup.LayoutParams p = v.getLayoutParams();
             if (p instanceof LinearLayout.LayoutParams && ((LinearLayout.LayoutParams) p).topMargin == 0) ((LinearLayout.LayoutParams) p).topMargin = dp(gapDp);
         }
-    }
-
-    private TextView onlineLine;
-    private static Boolean hasMk8d;
-    /** Whether this APK carries Mario Kart 8 Deluxe's host (lib/arm64-v8a/libnxhost_0100152000022000.so, stored in the APK, not extracted) */
-    private boolean carriesMk8d() {
-        if (hasMk8d == null) {
-            boolean has = false;
-            try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(getApplicationInfo().sourceDir)) {
-                has = z.getEntry("lib/arm64-v8a/libnxhost_" + Friends.MK8D + ".so") != null;
-            } catch (java.io.IOException e) { /* not known: no line */ }
-            hasMk8d = has;
-        }
-        return hasMk8d;
-    }
-    private final android.os.Handler onlineUi = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable onlinePoll = new Runnable() {
-        @Override public void run() {
-            new Thread(() -> {
-                int n = Friends.mkwOnline();
-                int m = carriesMk8d() ? Friends.online(Friends.MK8D) : -1;   // only in an APK that has Mario Kart 8 Deluxe's host (the test builds)
-                runOnUiThread(() -> {
-                    if (onlineLine == null) return;
-                    String t = (n >= 0 ? Tx.s(R.string.d2n_players_online, n) : "") + (n >= 0 && m >= 0 ? "\n" : "") + (m >= 0 ? Tx.s(R.string.d2n_players_online_mk8d, m) : "");
-                    onlineLine.setVisibility(t.isEmpty() ? View.GONE : View.VISIBLE);
-                    if (!t.isEmpty()) onlineLine.setText(t);
-                });
-            }, "d2n-online").start();
-            onlineUi.postDelayed(this, 30000);
-        }
-    };
-
-    /** D2N: the players online, how to play online, with Nextendo and DEN's Discord a tap away (no title: D2N runs more than one game now) */
-    private View d2nCard() {
-        LinearLayout c = Ui.card(this);
-        onlineLine = Ui.add(c, Ui.text(this, "", 14, R.color.bn_leaf, 700), 2);   // players in the game on Nextendo now, every 30 s while Home shows
-        onlineLine.setVisibility(View.GONE);
-        Ui.add(c, Ui.body(this, Tx.s(R.string.d2n_goal)), 4);
-        LinearLayout b = Ui.row(this);
-        b.addView(Ui.button(this, Tx.s(R.string.d2n_discord), Ui.Kind.PRIMARY, v -> openLink(DISCORD_URL)), Ui.wrap());
-        LinearLayout.LayoutParams nl = Ui.wrap(); nl.setMarginStart(dp(8));
-        b.addView(Ui.button(this, Tx.s(R.string.d2n_nextendo), Ui.Kind.TONAL, v -> openLink(NEXTENDO_URL)), nl);
-        Ui.add(c, b, 10, Ui.wrap());
-        return c;
     }
 
     /** "Updates are moving to a new lead maintainer": a permanent card, only in a build made with -PnxMovedTo (the last release of the old signing key); its button opens that page */
@@ -819,32 +781,12 @@ public final class MainActivity extends Activity {
         upd.addView(new Ui.Setting(this, "💾", Tx.s(R.string.settings_backup_before_update), null)   // UpdateBackupUi: the saves outside app storage before an update installs
                 .toggle(this, Prefs.backupBeforeUpdate(this), (b, on) -> Prefs.backupBeforeUpdate(this, on))
                 .value(Tx.s(R.string.settings_backup_before_update_note)).view);
-        upd.addView(new Ui.Setting(this, "💬", Tx.s(R.string.d2n_discord), v -> openLink(DISCORD_URL)).chevron(this)   // D2N
-                .value(Tx.s(R.string.d2n_discord_note)).view);
         upd.addView(new Ui.Setting(this, "📖", Tx.s(R.string.d2n_project), v -> openLink(WIKI_URL)).chevron(this)
                 .value(Tx.s(R.string.d2n_project_note)).view);
 
-        // Banana-Den: the Nextendo Network account (Nextendo.java), for online play
-        Ui.add(content, Ui.section(this, Tx.s(R.string.nextendo_section)), Ui.SECTION_GAP);
-        LinearLayout nx = settingsCard(content);
-        Ui.Setting nxAccount = new Ui.Setting(this, "\uD83C\uDF10", Tx.s(R.string.nextendo_account), null).chevron(this);
-        nxAccount.value(Nextendo.signedIn(this) ? Tx.s(R.string.nextendo_signed_in_as, Nextendo.username(this).isEmpty() ? "?" : Nextendo.username(this)) : Tx.s(R.string.nextendo_not_signed_in));
-        nxAccount.view.setOnClickListener(v -> {
-            if (!Nextendo.signedIn(this)) {
-                Toast.makeText(this, Tx.s(R.string.nextendo_opening_browser), Toast.LENGTH_LONG).show();
-                Nextendo.signIn(this, (ok, msg) -> { Toast.makeText(this, msg, Toast.LENGTH_LONG).show(); if (settingsPage) build(); });
-                return;
-            }
-            new PadFocus.Builder(this).setTitle(Tx.s(R.string.nextendo_account))
-                    .setMessage(Tx.s(R.string.nextendo_signed_in_as, Nextendo.username(this)) + (Nextendo.friendCode(this).isEmpty() ? "" : "\n" + Nextendo.friendCode(this)))
-                    .setPositiveButton(Tx.s(R.string.nextendo_sign_out), (d, w) -> { Nextendo.signOut(this); build(); })
-                    .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
-        });
-        nx.addView(nxAccount.view);
-        nx.addView(new Ui.Setting(this, "\uD83C\uDFC1", Tx.s(R.string.nextendo_play_online), null)
-                .toggle(this, Nextendo.enabled(this), (b, on) -> { Nextendo.enabled(this, on); if (on) Nextendo.refreshAsync(this); })
-                .value(Tx.s(R.string.nextendo_play_online_note)).view);
         // D2N: the optional Mii heads import (MiiFirmware), always here, also after "Don't show again" on the message at a game's start
+        Ui.add(content, Ui.section(this, Tx.s(R.string.mii_title)), Ui.SECTION_GAP);
+        LinearLayout nx = settingsCard(content);
         nx.addView(new Ui.Setting(this, "\uD83D\uDE42", Tx.s(R.string.mii_title), v -> MiiFirmware.start(this)).chevron(this)
                 .value(Tx.s(MiiFirmware.present(this) ? R.string.mii_row_have : R.string.mii_row_add)).view);
 
@@ -1078,35 +1020,13 @@ public final class MainActivity extends Activity {
 
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
-        if (i.getLongExtra("chat_pid", 0) > 0 && ChatNotify.gameRunning(this)) {   // D2N: a message notification made before the game started: the chat over the game
-            startActivity(new Intent(this, GameActivity.class).putExtras(i).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            return;
-        }
         if (GameReturn.back(this, i)) return;   // the app's icon while a game runs: back to the game, not Home (the icon brought Home's task forward; the game's own task waits behind it)
         fromIntent(i);
     }
 
     /** adb: am start -n dev.nxnative.android/.MainActivity --es game <game folder> [--es pack <pack folder>] [--es save <save folder>] [--ez run true] adds the game without
      *  the pickers (android/TESTING.md); --es add_game <folder or .nup> takes Add game's own path instead (gamePicked: all of a folder's games added, Prepare asked); save is the save folder Folders would pick for it (test runs of a play or release app keep away from the user's saves/<id>) */
-    /** D2N: Android 13+ asks once for the message notifications */
-    private void askNotifications() {
-        if (android.os.Build.VERSION.SDK_INT < 33 || checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return;
-        if (Prefs.of(this).getBoolean("d2n_notif_asked", false)) return;
-        Prefs.of(this).edit().putBoolean("d2n_notif_asked", true).apply();
-        requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 0xD2);
-    }
-
-    /** D2N: a message notification's tap: that friend's chat */
-    private void chatFromIntent(Intent i) {
-        long pid = i == null ? 0 : i.getLongExtra("chat_pid", 0);
-        if (pid <= 0) return;
-        String name = i.getStringExtra("chat_name");
-        i.removeExtra("chat_pid");
-        Chat.open(this, pid, name != null ? name : Tx.s(R.string.d2n_chat_friend), null);
-    }
-
     private void fromIntent(Intent i) {
-        chatFromIntent(i);
         i = gated(i);
         if ((settingsPage || settingsGame != null) && (i.hasExtra("game") || i.hasExtra("add_game") || i.hasExtra("ondevice_dump") || i.hasExtra("ondevice_pause"))) page(false);   // these act on Home's cards
         Ondevice.fromIntent(this, i);   // --es ondevice_dump <dump folder> [--ez ondevice_start true] (Ondevice)
@@ -1161,11 +1081,6 @@ public final class MainActivity extends Activity {
         onResumeViews();
         Ondevice.resume(this);
         Updater.resume(this);   // back from "Install unknown apps" with an update download waiting
-        Nextendo.refreshAsync(this);   // Banana-Den: keeps the Nextendo session fresh for the next game
-        Friends.presence(this, 1, "");   // D2N: online on Nextendo while the launcher shows
-        ChatNotify.start(this, false);   // D2N: friends' new messages as notifications
-        askNotifications();
-        onlineUi.removeCallbacks(onlinePoll); onlinePoll.run();   // D2N: the players online in the game
         ExitWatch.resume(this);
         sampleTick();   // the shader check's cards (the line goes on by itself in the background)
         updateTick();   // a game that ended unexpectedly: "The game stopped unexpectedly", once (and every 2 s while a game runs and Home shows)
@@ -1181,9 +1096,6 @@ public final class MainActivity extends Activity {
     /** The bananas stop while the screen is covered (a game, the self-test, settings) or off */
     @Override protected void onPause() {
         resumed = false;
-        ChatNotify.stop(this);
-        onlineUi.removeCallbacks(onlinePoll);
-        Friends.stop(this, false);   // D2N: Nextendo forgets the presence after 90 s (the game, if it starts, says it is playing)
         UsersUi.commitName(this);
         bananas.setRunning(false);
         Ondevice.pause(this);
@@ -2569,7 +2481,7 @@ public final class MainActivity extends Activity {
     }
 
     /** After the Mii heads import: the Advanced page shows the new state */
-    void miiChanged() { if (advancedOpen) openAdvanced(advancedTitleId, advancedName); else if (settingsPage) build(); }
+    void miiChanged() { if (advancedOpen && liteGame == null) openAdvanced(advancedTitleId, advancedName); else if (settingsPage) build(); }
 
     /** The overlay's master switch and its items (Overlay.rows); the main screen's switch follows the master switch */
     private void overlayItems() {

@@ -94,7 +94,7 @@ final class Prefs {
     static String window(Context c) { return of(c).getString("window", windowDefault(c)); }
     /** The built-in Game resolution: Phone 1080p, but Phone 720p in D2N on the 8 GB class (under 10 GiB, as GameActivity's lowRam block): Mario Kart World's 1080p scene (handheld scale 0)
      *  has 2.25 times 720p's pixels, and a Retroid Pocket 5 at its own GPU clock holds 25-30 fps at 720p on most courses, the low 20s on the busiest (2026-12-01) */
-    static String windowDefault(Context c) { return BuildConfig.NX_D2N && ram8(c) ? "1280x720" : WINDOW_DEFAULT; }
+    static String windowDefault(Context c) { return BuildConfig.NX_RPF2MWK && ram8(c) ? "1280x720" : WINDOW_DEFAULT; }
     /** D2N's 8 GB class: the phone's memory under 10 GiB (ActivityManager totalMem), as GameActivity's lowRam block */
     static boolean ram8(Context c) {
         android.app.ActivityManager am = (android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE);
@@ -191,8 +191,8 @@ final class Prefs {
     /** Games that count frames and keep their speed by skipping late frames' presents through their own draw flag (fps_decouple skip: dm/host/android/mtf_speed.c). No frame
      *  limit and no change to presentation: the game's own interval holds a shown frame for the frames skipped before it */
     static boolean frameSkip(String titleId) { Profile p = Profile.of(titleId); return p != null && p.frameSkip; }
-    /** Games that show Full game speed at low frame rates (decouple): the paced ones and the frame-skip ones */
-    static boolean fullSpeed(String titleId) { return paced(titleId) || frameSkip(titleId); }
+    /** Games that show Full game speed at low frame rates (decouple): the paced ones, the frame-skip ones, and (D2N) the step count ones, whose steps then follow the frames' time */
+    static boolean fullSpeed(String titleId) { return paced(titleId) || frameSkip(titleId) || steps(titleId); }
     /** Games the host's frame limiter caps (hle_fpslock.c fps_limit_wait, DM_FPS_LIMIT): the paced ones, and those whose profile sets a default limit (game.tsv fps_limit, a game
      *  with no limiter of its own the host can write). Both get a frame limit (PACE_CAPS) in place of 60 / 30 / 20 locking */
     /** Full game speed at low frame rates (per game, default on), for paced games: sead's controller hands the game the measured frame rate (hle_fpslock.c sead_rate); for frame-skip
@@ -200,6 +200,11 @@ final class Prefs {
      *  Off: the game's own 60 / interval, as on the console (DM_FPS_DECOUPLE=0 at start, Native.decoupleSet while it runs). Game settings and the in-game panel share it */
     static boolean decouple(Context c, String titleId) { return of(c).getBoolean(gameKey("decouple", titleId), true); }
     static void decouple(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("decouple", titleId), on).commit(); }
+    /** D2N: the load cache (DM_ROMFS_CACHE, dm/host/romfs_cache.h): files the game opens are copied to internal storage and read from there next time. Default: on when the
+     *  game files are not on the phone's own storage (an SD card or USB drive, where a Retroid Pocket Flip 2 read about 1 MB/s in small reads) */
+    static boolean onCard(String gameDir) { return gameDir != null && !gameDir.startsWith("/storage/emulated/") && !gameDir.startsWith("/sdcard/") && !gameDir.startsWith("/data/"); }
+    static boolean loadCache(Context c, String titleId, String gameDir) { return of(c).getBoolean(gameKey("load_cache", titleId), onCard(gameDir)); }
+    static void loadCache(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("load_cache", titleId), on).commit(); }
     /** Games whose framework runs whole fixed steps a frame that the host holds (game.tsv fps_steps: hle_fpslock.c steps_tick), as Mario Kart World's */
     static boolean steps(String titleId) { Profile p = Profile.of(titleId); return p != null && p.steps; }
     /** Hold 60 fps (per game, default off), for steps games at the cap of 60: one step a frame always, where the game's own mode runs two (30 fps) after a frame its work
@@ -211,6 +216,19 @@ final class Prefs {
     static String sceneRes(Context c, String titleId) { return of(c).getString(gameKey("scene_res", titleId), ""); }
     static void sceneRes(Context c, String titleId, String name) {
         if (name == null || name.isEmpty()) of(c).edit().remove(gameKey("scene_res", titleId)).commit(); else of(c).edit().putString(gameKey("scene_res", titleId), name).commit();
+    }
+    /** Game settings › Graphics (a profile with lite_archive): a setting's level (LiteMod.GROUPS, LEVELS), "" = the game's own; from the next start */
+    static String lite(Context c, String titleId, String group) { return of(c).getString(gameKey("lite_" + group, titleId), ""); }
+    static void lite(Context c, String titleId, String group, String level) { put(c, gameKey("lite_" + group, titleId), level == null || level.isEmpty() ? null : level); }
+    /** Game settings › Graphics › Snapdragon 865 tuning: on, off, or "" = on where the chip is one (Sd865.found) */
+    static String sd865(Context c, String titleId) { return of(c).getString(gameKey("sd865", titleId), ""); }
+    static void sd865(Context c, String titleId, String v) { put(c, gameKey("sd865", titleId), v == null || v.isEmpty() ? null : v); }
+    static boolean sd865On(Context c, String titleId) { String v = sd865(c, titleId); return v.isEmpty() ? Sd865.found() : v.equals("on"); }
+    /** LiteMod.choice of this game's settings ("" when all are the game's own) */
+    static String liteChoice(Context c, String titleId) {
+        String[] lv = new String[LiteMod.GROUPS.length];
+        for (int i = 0; i < lv.length; i++) lv[i] = lite(c, titleId, LiteMod.GROUPS[i]);
+        return LiteMod.choice(lv);
     }
     static boolean gameOption(Context c, String titleId, String env) { return of(c).getBoolean(gameKey("opt_" + env, titleId), Recommend.bool(rec(c, titleId, Recommend.OPTION + env), false)); }
     static void gameOption(Context c, String titleId, String env, boolean on) { of(c).edit().putBoolean(gameKey("opt_" + env, titleId), on).commit(); }
@@ -233,7 +251,7 @@ final class Prefs {
     /** The recommended frame rate cap as the launcher stores it (Recommend.cap), null for none */
     static Integer recCap(Context c, String titleId) { return Recommend.cap(rec(c, titleId, Recommend.FPS_CAP), limited(titleId)); }
     /** Game settings › Reset to defaults: every choice of the game's own back to the main screen's default (Extra environment's lines stay) */
-    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "ram_saver_strong", "decouple", "hold60", "vk_adpf_span_any", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "screen_scale", "custom_card"};
+    static final String[] GAME_SETTINGS = {"window", "render_pct", "gfx_quality", "fps_cap", "gpu_driver", "gpu_ts", "pause_return", "ndsr_choice2", "ndsr_sharp", "drs2", "ram_saver", "ram_saver_strong", "decouple", "hold60", "vk_adpf_span_any", "full_vegetation", "gsr2_clarity", "dlss_sharp", "dlss_mode", "scene_res", "res_preset", "aspect", "cheats", "screen_scale", "custom_card", "lite_detail", "lite_model", "lite_polygon", "lite_far", "lite_vfx", "lite_racers", "sd865", "load_cache"};
     static void resetGame(Context c, String titleId) {
         SharedPreferences.Editor e = of(c).edit();
         for (String k : GAME_SETTINGS) e.remove(gameKey(k, titleId));
@@ -713,9 +731,9 @@ final class Prefs {
     static String buildKind() { return BuildKind.of(BuildConfig.VERSION_NAME, BuildConfig.NX_RELEASE_KIND); }
 
     private static String buildTag() {
-        if (BuildConfig.NX_D2N) {   // D2N: "D2N 1.0.2 · android@abc1234" (a release), "D2N test · android@abc1234" (a test build)
+        if (BuildConfig.NX_RPF2MWK) {   // D2N: "D2N 1.0.2 · android@abc1234" (a release), "D2N test · android@abc1234" (a test build)
             String v = BuildConfig.VERSION_NAME;
-            return "D2N " + (UpdateCheck.appVersion(v) != null ? v : "test") + " \u00b7 " + buildId();
+            return "RPF2MWK " + (UpdateCheck.appVersion(v) != null ? v : "test") + " \u00b7 " + buildId();
         }
         return Signer.buildTag(BuildConfig.NX_PLAY, buildId());
     }

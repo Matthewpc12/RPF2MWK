@@ -51,7 +51,7 @@ final class UpdateCheck {
                 "https://" + FORGEJO_HOST + "/" + repo + "/releases", FORGEJO_HOST);
     }
 
-    static final String REPO = "Dmr77680/D2N";   // D2N's releases (Banana Native's were moceure/BananaNative, on GitHub and git.eden-emu.dev)
+    static final String REPO = "Matthewpc12/RPF2MWK";   // this app's releases (Banana Native's were moceure/BananaNative, on GitHub and git.eden-emu.dev)
 
     /**
      * Every source the release app asks, in order. The same release is published on each; all are asked and the highest version wins, so a source that is down

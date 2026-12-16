@@ -352,7 +352,8 @@ final class GameSettings {
 
         Section picture = new Section(a, "picture", "🖼️", Tx.s(R.string.game_picture)), speed = new Section(a, "speed", "⏱️", Tx.s(R.string.game_speed)),
                 options = new Section(a, "options", "🌿", Tx.s(R.string.game_game_options)), controls = new Section(a, "controls", "🕹️", Tx.s(R.string.common_controls)),
-                advanced = new Section(a, "advanced", "🧪", Tx.s(R.string.settings_advanced));
+                advanced = new Section(a, "advanced", "🧪", Tx.s(R.string.settings_advanced)),
+                graphics = new Section(a, "graphics", "🏎️", Tx.s(R.string.d2n_graphics));
         picture.info = Tx.s(R.string.game_the_in_game_panel_changes_2);
         speed.info = Tx.s(R.string.game_the_in_game_panel_changes);
         Profile prof = Profile.of(id);
@@ -399,6 +400,13 @@ final class GameSettings {
         if (!aspects(prof).isEmpty())   // a profile with a native aspect mod (game.tsv variant rows labelled w:h)
             picture.add(new Ui.Setting(a, "🔳", Tx.s(R.string.game_aspect_ratio), v -> aspect(a, g, again)).value(aspectLabel(a, id)).chevron(a));
 
+        // ---- Graphics: the game's own LOD, shadow and effect distances cut (a profile with lite_archive; the pack's lite overlays, scripts/lite_mod.py) ----
+        if (prof != null && prof.lite) {
+            String prep = Pack.liteMissing(new File(g.packDir == null ? "" : g.packDir), id) ? Tx.s(R.string.d2n_lite_prepare) : null;
+            graphics.add(new Ui.Setting(a, "🏎️", Tx.s(R.string.d2n_graphics), v -> a.openLite(g)).value(LitePage.summary(a, id))
+                    .status(prep).badge(Tx.s(R.string.game_experimental)).note(Tx.s(R.string.d2n_lite_row_note)).chevron(a));
+        }
+
         // ---- Speed ----
         if (!Prefs.limited(id) && Prefs.ownRate(a, id)) {   // the host found no limiter it can hold for this game: choices would do nothing (the host's frame limiter holds a limited game)
             Ui.Setting fixed = speed.add(new Ui.Setting(a, "⏱️", Tx.s(R.string.common_frame_rate_cap), null).value(Tx.s(R.string.game_this_game_picks_its_own)));
@@ -417,6 +425,11 @@ final class GameSettings {
             Ui.Setting full = new Ui.Setting(a, "🏃", Tx.s(R.string.game_full_game_speed), null).toggle(a, Prefs.decouple(a, id), (b, on) -> Prefs.decouple(a, id, on));
             full.says(Tx.s(R.string.game_normal_speed_when_the_frame), Tx.s(R.string.game_slows_down_with_the_frame));
             speed.add(full);
+        }
+        {   // D2N: the load cache (Prefs.loadCache); off removes the copies at the next start
+            Ui.Setting lc = new Ui.Setting(a, "💾", Tx.s(R.string.d2n_load_cache), null).toggle(a, Prefs.loadCache(a, id, g.gameDir), (b, on) -> Prefs.loadCache(a, id, on));
+            lc.says(Tx.s(R.string.d2n_load_cache_on), Tx.s(R.string.d2n_load_cache_off));
+            speed.add(lc);
         }
         if (Prefs.drsGame(id) && !simple)   // the host's dynamic resolution slider: testers only for a game with Resolution presets (Quality is the game's own dynamic resolution)
             speed.add(track(recRows, Recommend.DRS, new Ui.Setting(a, "📏", Tx.s(R.string.common_dynamic_resolution), v -> drs(a, g, again)).value(drsValue(Prefs.drs(a, id))).chevron(a)));
@@ -556,7 +569,7 @@ final class GameSettings {
         advanced.add(new Ui.Setting(a, "📝", Tx.s(R.string.game_extra_environment), v -> env(a, g, again))
                 .value(envLines == 0 ? Tx.s(R.string.game_none) : Tx.n(R.plurals.game_n_lines, envLines, envLines, env.replace('\n', ' '))).chevron(a));
 
-        Section[] all = perf ? new Section[] {picture, speed, advanced} : new Section[] {options, controls};   // Performance: what changes speed and picture; Game: the game's own options, language and controls
+        Section[] all = perf ? new Section[] {picture, graphics, speed, advanced} : new Section[] {options, controls};   // Performance: what changes speed and picture; Game: the game's own options, language and controls
         View reset = recLine != null ? null : Ui.button(a, Tx.s(R.string.game_reset_to_defaults), Ui.Kind.SOFT, v -> new PadFocus.Builder(a).setTitle(Tx.s(R.string.game_title_for, Tx.s(R.string.game_reset_to_defaults), g.name))
                 .setMessage(Tx.s(R.string.game_the_game_will_follow_global))
                 .setPositiveButton(Tx.s(R.string.game_reset), (x, w) -> { Prefs.resetGame(a, id); again.run(); }).setNegativeButton(Tx.s(R.string.common_cancel), null).show());

@@ -1,95 +1,83 @@
-<p align="center"><img src="docs/d2n/logo.png" alt="D2N" width="160"></p>
+<p align="center"><img src="docs/rpf2mwk/logo.png" alt="RPF2MWK" width="160"></p>
 
-# D2N — Mario Kart World on Android, online on Nextendo
+# RPF2MWK — Mario Kart World on the Retroid Pocket Flip 2
 
-> Personal, unofficial project. Not affiliated with Nintendo, Nextendo or the Banana Native team.
+> Personal, unofficial project. Not affiliated with Nintendo, the Banana Native team or D2N.
+
+RPF2MWK is an Android app that runs **Mario Kart World** offline, tuned for one device: the **Retroid Pocket Flip 2** (Snapdragon 865, Adreno 650, 8 GB of RAM). It is not an emulator: built on **[Banana Native](https://github.com/moceure/BananaNative)**, it runs the game's own code directly on the device's CPU and translates its graphics to Vulkan. It started as a fork of D2N, with its online part removed.
 
 > [!IMPORTANT]
-> ### 💬 Support: DEN Discord only
->
-> D2N is a **personal, independent** project. All help, questions and bug reports happen on the **[DEN Discord](https://discord.gg/HDtjKcE8SY)** and nowhere else. Please don't ask the Nextendo or Banana Native teams for help with D2N.
+> - **Tested only on the Retroid Pocket Flip 2.** It may run on other Snapdragon 865 / 870 devices, but nothing else has been tested.
+> - **Made for Mario Kart World only.** It is not meant for Mario Kart 8 Deluxe or any other game.
+> - **Offline only.** There is no online play.
+> - **No game files are included.** You need your own dump of the game.
 
-## 🎯 Goal
+## 📊 Performance on the Retroid Pocket Flip 2
 
-Play **Mario Kart World online on [Nextendo](https://nextendo.network)**, right on an **Android** handheld or phone.
+Measured with Turnip v27.0.0-R3, the game at 1280x720, Graphics page on Ultra:
 
-D2N brings two projects together:
+| | |
+|---|---|
+| Races | **about 37-44 fps**, up to 50 alone on a track |
+| Menus | 60 fps |
+| CPU time per frame (recording the frame's draws) | about 7-13 ms at 1,500-1,800 draws, down from 16-17 ms in D2N |
+| GPU time per frame | about 19-23 ms: the GPU is the limit |
+| Game speed | always full speed: below 60 fps the game catches up instead of running in slow motion |
 
-- **[Banana Native](https://github.com/moceure/BananaNative)**, which runs the game **natively** on Android: not an emulator, the game's code runs directly on the device's CPU;
-- **the online part of [DEN](https://github.com/Dmr77680/Den2)**, my Nextendo-compatible app, which connects the game to the Nextendo network.
+GPU drivers compared on the same race:
 
-## 🏁 Purpose
+| Driver | Result |
+|---|---|
+| **Turnip v27.0.0-R3** | **best: recommended** |
+| TurnipZ 0.3.0 | the same GPU time, about 50% more CPU time |
+| TurnipZ v0.5.0 | 19-25 fps, graphics glitches on loading screens |
+| The phone's own Qualcomm driver | cannot run the game (it offers Vulkan 1.1 only) |
 
-An app **dedicated to a single game**, Mario Kart World, so it can stay as light as possible:
+## ⚙️ Settings
 
-- one setup to polish, tuned for Android handhelds;
-- stable online races: what the game prepares the first time on a course is kept, so it no longer freezes mid-session (Nextendo drops the connection on any long freeze);
-- the settings that matter, nothing more.
+Per-game settings (hold the game's tile, or the in-game menu):
 
-## 🎮 In the app
+| Setting | What it does |
+|---|---|
+| **Graphics** page | Lighter versions of the game's own quality tables, made from your dump when you prepare it. Six groups, each at Game's own, Lite, Low or Ultra: graphics detail (shadows, textures, draw distance, grass), model detail, polygons in busy scenes, far detail, VFX detail and racers detail. Karts, items, coins, boost panels and the track itself are never cut. |
+| **Snapdragon 865 tuning** | Anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth. Auto turns it on on a Snapdragon 865 / 870. |
+| **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card. It uses up to 4 GB and keeps 4 GB of the phone's storage free. |
+| **GPU drawing mode (Turnip)** (Advanced) | Automatic, Tiles or Direct to memory. One mode may be faster on some tracks; Automatic is the driver's own choice. |
 
-- The home screen says what the app is for, with buttons for the **DEN Discord** and **Nextendo**.
-- The in-game menu opens with a swipe in from the right edge of the screen, or by holding **−** and **+** together; stray Back events no longer open it during races.
-- Devices under 10 GB of RAM get a low-memory mode automatically (experimental).
+## 👍 Ups
 
-## ⚠️ Performance disclaimer
+- About 35-40% less CPU time per draw than D2N, so busy races hold their frame rate better.
+- The game keeps its real speed at any frame rate.
+- Faster loading from an SD card once the load cache is filled: the Flip 2's SD card reads about 1 MB/s of small random reads, against 14-65 MB/s for internal storage.
+- One app for one game and one device: nothing to set up beyond the driver and Prepare.
+- No online code, no accounts, no network services.
 
-D2N runs Mario Kart World natively, but it is very demanding.
+## 👎 Downs
 
-- **Minimum (Snapdragon 865 / Adreno 650, 8 GB of RAM, e.g. Retroid Pocket 5):** playable at 25-30 fps on most tracks, dropping to about 20-25 fps on the busiest ones. A steady 30 fps is not reachable at the normal clock speed. On 8 GB devices, Android may close the game after a long session if memory runs out: close other apps before playing. **On 8 GB devices like the Retroid Pocket 5, the whole console may restart by itself during play**, anywhere from a few minutes to about 30 minutes in. Mario Kart World on Android asks for more than these devices are made for (12 to 16 GB of RAM is what such games are expected to need), and other demanding games do the same on this console. It still happens with the fan at maximum, on battery and at the normal clock speed, so no setting in D2N can prevent it. Keep the fan at maximum and expect the odd restart; for online races, use a 12 GB device so you are not dropped mid-race. With 12 GB of RAM the same chip runs at the same speed, but the game is far less likely to be closed.
-- **No faster without overclocking on the Retroid Pocket 5:** we tried lowering the game's 3D resolution (down to 1024x576) and the number of lights, using Mario Kart World's own quality settings. Neither made it faster: the chip is held back by the number of objects it has to draw in each frame, not by the resolution, and the game has no setting that reduces them. At the normal clock speed, the speeds above are the most this device can reach.
-- **Version 1.8.0 no longer works online:** Nextendo now only accepts Mario Kart World **1.9.0**. With 1.8.0, the online modes send you back to the title screen; offline play (solo races, Grand Prix, time trials...) still works. To play online, dump the 1.9.0 update from your console and select it in D2N.
-- **Online play:** if your device cannot hold a steady 30 fps in solo races, expect lag in online races, and you may be disconnected. Online play works best on devices that stay at 30 fps.
-- **Recommended:** a more powerful device with 12 GB of RAM or more (16 GB is ideal). This is what you need for stable, long sessions and for online play.
-- **Overclocking (at your own risk):** D2N was tested on the Retroid Pocket 5 both at its normal clock speed (670 MHz) and with a GPU overclock (905 MHz). The overclock gives a real performance gain, but how much you gain varies with the track you pick. The usual Retroid Pocket 5 overclock only lasts until the next restart: you can turn it on before playing and restart the console afterwards. It is not required, it can make some units unstable, and **I cannot take responsibility for what happens to your device**.
-
-## ✅ What works
-
-- Signing in to Nextendo from the app (you sign in in your browser: D2N never sees your password).
-- Matchmaking and full online races.
-- **The game is capped at 30 fps**, set by default (the recommended setup); see the performance disclaimer above for what each device reaches. **60 fps on screen comes only from Lossless Scaling frame generation** on top of it (optional, needs your own `Lossless.dll`). Changing the frame rate cap is possible, but unsupported: the game is not made to run above 30 here.
-- Tested on the **Retroid Pocket 6** (Snapdragon 8 Gen 2, 12 GB of RAM) and the **Retroid Pocket 5** (Snapdragon 865, 8 GB of RAM, at its normal clock speed: a lighter mode turns on by itself, 25-30 fps in most races and the low 20s on the busiest courses, with some water effects and tyre marks hidden).
+- **The GPU is the limit**: 30-45 fps in races, not 60. Lowering the Graphics page helps, but the game's resolution is already the lowest the app offers (1280x720).
+- **Free roam**: one test build crashed and once rebooted the device on entering free roam. The suspected cause (a cap on dynamic lights) was removed; this is not confirmed fixed yet.
+- **Prepare takes a while** the first time, and again after an app update that changes the Graphics table.
+- **8 GB of RAM is tight**: the game uses about 3.5 GB, and long sessions are untested.
+- The load cache takes up to 4 GB of internal storage.
+- No online play, and it is not meant for Mario Kart 8 Deluxe.
 
 ## 🔑 Requirements
 
-1. **Your own copy of Mario Kart World**, version **1.9.0** (needed for online play; 1.8.0 still works offline), dumped from your console. D2N ships no game files.
-2. **An Android device** with a Snapdragon chip and at least **8 GB of RAM** (12 GB recommended). 8 GB devices start in a lighter mode by themselves, but they are below what the game needs: expect lower speed and occasional console restarts.
-3. **The recommended driver: [Turnip v27.0.0-R3](https://github.com/StevenMXZ/Adreno-Tools-Drivers/releases/tag/v40)**. It works on Adreno 6xx, 7xx and 8xx GPUs, and it is **required on Adreno 6xx devices** like the Retroid Pocket 5: without it, the screen stays black.
-4. **A free Nextendo account**, activated and linked to your Discord account (see [Set up your Nextendo account](#-set-up-your-nextendo-account) below).
-
-## 🌐 Set up your Nextendo account
-
-Do this once, before your first online race.
-
-1. **Create your account** on [nextendo.network](https://nextendo.network), then **confirm your e-mail address** with the link Nextendo sends you.
-2. **Join the [Nextendo Discord](https://discord.gg/nextendonetwork).**
-3. **Activate your account:** in the server's verification channel, press **"Verify my account"**, then sign in on verify.nextendo.network with your Nextendo e-mail and password ([Nextendo's guide](https://wiki.nextendo.network/guide/discord-link)). Online play only works for accounts linked this way. **Stay on the server:** leaving it removes the link.
-4. **Sign in from D2N:** in **Settings**, **Nextendo** section, sign in (in your browser: D2N never sees your password), then turn on **"Play online on Nextendo"**.
-
-Good to know:
-- An account can be online on **one device at a time**: close the game on your other devices first.
-- The Nextendo Discord is **only for your account**. For any question about D2N, come to the [DEN Discord](https://discord.gg/HDtjKcE8SY).
+1. **A Retroid Pocket Flip 2** (the only tested device).
+2. **Your own dump of Mario Kart World**, from your own console: a dump folder (`base/`, `updates/<version>/`, each with `exefs/` and `romfs/`) or a `.nup` package. RPF2MWK does not provide game files or keys, and does not help to get them.
+3. **[Turnip v27.0.0-R3](https://github.com/StevenMXZ/Adreno-Tools-Drivers/releases/tag/v40)**, installed in the app.
 
 ## 📥 Install
 
-1. Download the latest **`D2N-v…apk`** from [Releases](../../releases) and install it.
-2. Install the recommended driver (see Requirements) and select it for the game in the app.
-3. Add your game, then let the app **prepare the shaders** once (or use a shader pack already prepared for your version).
-4. Set up your Nextendo account and sign in from D2N (see [above](#-set-up-your-nextendo-account)).
-5. Start the game and go online.
-
-**Settings:** there is nothing to set. D2N picks the right settings for your device by itself when the game starts: full quality on 12 GB devices, a lighter mode on 8 GB devices.
-
-**Tip:** the first time on a course the game freezes for a few seconds while it prepares its graphics. They are kept afterwards, even across updates. Race a few courses offline before playing online: they will be ready.
-
-## ☕ Support the project
-
-D2N is free. If you'd like to support me, it's entirely optional: [Ko-fi](https://ko-fi.com/dmrfrance).
+1. Download the APK from [Releases](../../releases), or build it (see [android/README.md](android/README.md)), and install it.
+2. Install the Turnip driver and select it for the game.
+3. Add your game and let the app **prepare** it once.
+4. Open the **Graphics** page: start with Lite, move to Low or Ultra on the busiest tracks.
+5. Play.
 
 ## 📜 Credits and license
 
-- **Banana Native** by moceure and its contributors: the core that runs the game on Android. Its original README is kept in [README.banana-native.md](README.banana-native.md).
-- **DEN**: the Nextendo online part.
-- **Nextendo**: the alternative online network.
+- **[Banana Native](https://github.com/moceure/BananaNative)** by moceure and its contributors: the core that runs the game on Android. Its original README is kept in [README.banana-native.md](README.banana-native.md).
+- Forked from **D2N** by Dmr77680.
 
-D2N is licensed under **GPL-3.0-or-later**, like Banana Native (see [LICENSE](LICENSE) and [android/NOTICE.md](android/NOTICE.md)). The complete source code is in this repository. Mario Kart World and Nintendo Switch 2 are trademarks of Nintendo; no game files are distributed here.
+Licensed under **GPL-3.0-or-later**, like Banana Native (see [LICENSE](LICENSE) and [android/NOTICE.md](android/NOTICE.md)). The complete source code is in this repository. Mario Kart World and Nintendo Switch 2 are trademarks of Nintendo; no game files are distributed here.

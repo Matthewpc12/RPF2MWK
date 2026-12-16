@@ -25,6 +25,7 @@ final class Pack {
     final List<String> builds;   // "main=<build ID>" rows: the NSO builds the code was rewritten from (PackCheck.build)
     final String packer;   // the commit of the tools that made it ("" when not recorded)
     final String madeBy;   // its made_by row: "app <version>" when this app's pack step made it, "" for a pack from other tools (or from before the row)
+    String liteTable;   // its lite_table row: the Graphics table folder (scripts/lite_mod.py, made by Prepare from the player's RomFS), null without one or of another LiteMod.VERSION
     final Map<String, String> scenes = new LinkedHashMap<>();   // its scene_res rows: Scene resolution preset → its RomFS overlay folder in the pack (SceneRes; none from older packs)
     // A pack of program n > 0 of a dump folder (pack_android.py --program; a Switch 2 Edition's program 1, updates/<v>/program/1/): which program, its application (the save and the add-ons
     // are the application's) and each program index's RomFS (the host's DM_ROMFS_PROGRAM_<i>: 0 is the game's, the edition mounts it as "conorig"). 0 / "" / empty otherwise
@@ -59,6 +60,10 @@ final class Pack {
         for (String v : rows.getOrDefault("scene_res", List.of())) {
             String[] c = v.split("\t", 2);
             if (c.length == 2) scenes.put(c[0], c[1]);
+        }
+        for (String v : rows.getOrDefault("lite_table", List.of())) {
+            String[] c = v.split("\t", 2);
+            if (c.length == 2 && c[0].equals(String.valueOf(LiteMod.VERSION))) liteTable = c[1];
         }
         List<String> pg = rows.get("program"), ap = rows.get("application");
         program = pg == null || pg.isEmpty() ? 0 : Integer.parseInt(pg.get(0).trim());
@@ -522,5 +527,14 @@ final class Pack {
                 // unreadable: not this game's add-on
             }
         }
+    }
+
+    /** Whether this pack lacks the Graphics table its game's profile asks for (lite_archive), or has one of another LiteMod.VERSION; Prepare then runs its pack step again */
+    static boolean liteMissing(File packDir, String titleId) {
+        Profile p = Profile.of(titleId);
+        if (p == null || !p.lite) return false;
+        try {
+            return read(packDir).liteTable == null;
+        } catch (IOException | RuntimeException e) { return false; }
     }
 }

@@ -97,7 +97,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
-        Nextendo.refreshAsync(this);   // Banana-Den: a fresh Nextendo session before the game signs in (a start from a frontend skips Home)
         fitOrientation();
         setShowWhenLocked(true);
         setTurnScreenOn(true);
@@ -520,7 +519,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private final List<String> unknownNotes = new ArrayList<>();
     private List<String> advNotes = new ArrayList<>();   // the [adv] log lines: every override in effect and where it came from (AdvancedSettings.notes)
     private String shapeNote;   // Aspect ratio › Screen shape: the window it read and the shape passed, for the log
-    private String nextendoNote;   // D2N: Nextendo's state at launch (Nextendo.state), for the log
     private String clockNote;   // D2N: GPU at full speed and the overclock found (GpuClock), for the log
     private int readinessEnv;   // the lines the readiness check ran with (readinessHold), for the log
 
@@ -574,7 +572,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (Prefs.chosenFpsCap(this, id)) { int pace = Prefs.paceCap(this, id); env.add("DM_FPS_LIMIT=" + Math.max(pace, 0)); }   // the player's or the recommended cap
         } else if (cap >= 0) env.add("DM_FPS_TARGET=" + cap);
         if (Prefs.frameSkip(id) && !Prefs.decouple(this, id)) env.add("DM_FPS_DECOUPLE=0");   // Full game speed at low frame rates off for a frame-skip game (the in-game panel changes it live); its presentation stays the game's interval
-        if (Prefs.steps(id) && Prefs.hold60(this, id)) env.add("DM_FPS_HOLD60=1");   // Hold 60 fps: one step a frame at the cap of 60 (the in-game panel changes it live)
+        if (Prefs.steps(id) && Prefs.hold60(this, id)) env.add("DM_FPS_HOLD60=1");
+        // D2N: a step count game (fps_steps) at full game speed: presents on the host's tick, and at 60 or no cap the host gives each frame the steps its time took
+        // (hle_fpslock.c steps_owed): full speed at any frame rate, no drop to 30. A cap of 30 or 20 and the game's own 30 fps form keep the game's interval (dm_fps_display_ok)
+        if (Prefs.steps(id) && Prefs.decouple(this, id)) env.add("DM_PRESENT_INTERVAL=display");   // Hold 60 fps: one step a frame at the cap of 60 (the in-game panel changes it live)
+        {   // D2N: the load cache in internal storage (not backed up); off: its copies are removed
+            File lc = new File(getNoBackupFilesDir(), "romfs-cache/" + id);
+            if (Prefs.loadCache(this, id, getIntent().getStringExtra("game"))) env.add("DM_ROMFS_CACHE=" + lc);
+            else if (lc.exists()) new Thread(() -> Pack.removeDir(lc)).start();
+        }
         String gpuNote = GpuDriver.env(this, id, env);   // the game's GPU driver, else the main screen's (DM_VK_DRIVER)
         String ts = Prefs.gpuTs(this, id);   // Game settings › GPU timing; unset: the profile's gpu_timestamps (a DM_NVN_GPU_TS line of env.txt or the game's own lines comes later and wins)
         if (ts != null) env.add("DM_NVN_GPU_TS=" + ts);
@@ -632,6 +638,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         // D2N, 2026-12-07: the lingering of GPU-drawn images (vka_tex.c linger_keep, from Peanuts Native, for Mario Kart 8 Deluxe's black frames) is for Switch 1 titles;
         // Mario Kart World keeps its images as before (its 8 GB memory plan was measured without it). An env.txt line of the player's comes later and wins
         if (!id.startsWith("01")) env.add("DM_VK_TEX_LINGER=0");
+        if (Profile.of(id) != null && Profile.of(id).lite && Prefs.sd865On(this, id)) Sd865.env(env);   // D2N: Game settings › Graphics › Snapdragon 865 tuning (before the Advanced rows, which win)
         // D2N: Game settings › Performance › GPU at full speed (Prefs.gpuFull). Off: no GPU clock floor (DM_VK_GPU_FLOOR=0), the phone's own governor picks the clock, as for
         // any other game. Off by default on an overclocked Adreno (GpuClock.overclock: a Retroid Pocket 5 at 905 MHz, rated 587, restarted twice in an evening with the floor
         // holding 905 the whole game), on elsewhere (the floor as before). An env.txt line of the player's comes later and wins
@@ -678,8 +685,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         String lang = GameLanguage.env(Prefs.gameLang(this, id), GameSettings.phoneTag());   // Game settings › Game language: the phone's by default (a DM_LANG line of the user's wins)
         if (lang != null) env.add(lang);
         env.addAll(Users.env(this));   // Settings › Users: the users the game's account calls list and its user selector offers (hle_account.c), and the one it starts with
-        env.addAll(Nextendo.env(this));   // Banana-Den: online on Nextendo when signed in (hle_nextendo.c reads the session file)
-        nextendoNote = "[nxlaunch] Nextendo: " + Nextendo.state(this);   // D2N, 2026-12-07: why online is on or off, for the log (MK8D's logs had no DM_NEXTENDO and no reason)
         return gpuNote;
     }
     private String readinessLine;
@@ -970,6 +975,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                 if (argLine != null) env.add(argLine);
                 sceneNote = SceneRes.note(scenes, sceneName, ov);
             }
+            // Graphics (Game settings, a profile with lite_archive): the chosen levels written as an overlay from the pack's table (LiteMod, scripts/lite_mod.py, made by
+            // Prepare from the player's files), after the Resolution choice's and before the player's mods: the first folder that has a file wins, so it overrides a mod
+            // that replaces the same archive
+            String liteNote = null, liteChoice = Prefs.liteChoice(this, id);
+            if (!liteChoice.isEmpty()) {
+                if (pack.liteTable == null) liteNote = "[RED] [nxlaunch] graphics " + liteChoice + " not applied: this pack has no Graphics table (Prepare the game again)";
+                else try { Mods.addTo(env, LiteMod.overlay(new File(packDir, pack.liteTable), new File(getNoBackupFilesDir(), "lite/" + id), liteChoice).getPath()); liteNote = "[nxlaunch] graphics " + liteChoice; }
+                catch (java.io.IOException | RuntimeException e) { liteNote = "[RED] [nxlaunch] graphics " + liteChoice + " not applied: " + e.getMessage(); }
+            }
             Mods.addTo(env, ModsUi.overlay(this, id));   // the player's mods (Game settings › Mods), after the Resolution choice's overlay; a DM_ROMFS_OVERLAY line of the user's comes later and wins
             String resNote = resPresets.isEmpty() ? null   // the choice in force, for the log: which preset (or Advanced), and the window and scene it gave
                     : "[nxlaunch] resolution " + Prefs.resolutionChoice(this, id) + (Prefs.resPreset(this, id).isEmpty() ? " (nothing chosen: the earlier settings' match or the default)" : "")
@@ -1044,9 +1058,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (resNote != null) Native.note(resNote);
             if (shapeNote != null) Native.note(shapeNote);
             if (clockNote != null) Native.note(clockNote);
-            if (nextendoNote != null) Native.note(nextendoNote);
             for (String n : advNotes) Native.note(n);
             if (sceneNote != null) Native.note(sceneNote);
+            if (liteNote != null) Native.note(liteNote);
             input = Native.hasInput();
             started = true;
             hostSetup();
@@ -1232,12 +1246,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** Play on another game while this one runs reaches this activity (singleTask, the same :game process): this game stays, and the user is told to stop it first */
     @Override protected void onNewIntent(android.content.Intent i) {
         super.onNewIntent(i);
-        long chatPid = i.getLongExtra("chat_pid", 0);   // D2N: a message notification's tap during the race: that friend's chat over the game, which goes on behind
-        if (chatPid > 0) {
-            String n = i.getStringExtra("chat_name");
-            Chat.open(this, chatPid, n != null ? n : Tx.s(R.string.d2n_chat_friend), null);
-            return;
-        }
         String want = i.getStringExtra("title_id"), have = getIntent().getStringExtra("title_id");
         if (want == null || want.equals(have)) return;
         otherRunning(i);
@@ -1536,8 +1544,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     @Override protected void onResume() {
         super.onResume();
         GameReturn.homeInRecents(this, false);   // one card in Recents while the game shows: the game's (Home puts its own back when it shows)
-        Friends.presence(this, 2, Friends.MKW);   // D2N: playing Mario Kart World, for the friends lists on Nextendo
-        ChatNotify.start(this, true);   // D2N: friends' new messages, also on the game's screen
         resumedNow = true;   // also before the start: start() can come after the first onResume (the readiness check), and hostSetup() then starts the sensors
         if (!started) return;
         Native.lifecycle(3);
@@ -1547,8 +1553,6 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private boolean resumedNow;
     @Override protected void onPause() {
         resumedNow = false;
-        Friends.stop(this, false);
-        ChatNotify.stop(this);
         if (started) { Native.motionStop(); if (padMotion != null) padMotion.pause(); Native.lifecycle(0); }
         super.onPause();
     }

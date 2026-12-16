@@ -2,8 +2,6 @@
 // Cuts: nifm reports no network; socket only hooks up Initialize (returns success, creates no session), the rest of socket/ssl/friends are hooked up as failures when they come into use.
 #include "hle.h"
 #include "hle_coop.h"
-#include "hle_nextendo.h"
-#include "hle_nxssl.h"
 #include <stdatomic.h>
 #include <errno.h>
 #include <pthread.h>
@@ -35,7 +33,7 @@ HLE_FORCE("_ZN2nn4nifm22IsNetworkRequestOnHoldEv", "offline: on hold for the fir
 HLE_FORCE("_ZN2nn4nifm18IsNetworkAvailableEv", "offline: the network is unavailable (online with DM_ONLINE=1)", int, h_nifm_Available, void) { NET_TRACE("nifm::IsNetworkAvailable -> %d", dm_online()); return dm_online(); }
 // Returns bool (`and w0, w0, #1`, Metroid Dread's sdk+0x336210): whether the system's network screen resolved the error
 HLE_FORCE("_ZN2nn4nifm31HandleNetworkRequestErrorResultEv", "offline: not resolved, shows no system network screen", unsigned, h_nifm_HandleErr, void) { return 0; }
-HLE_FORCE_BIG("_ZN2nn4nifm26GetCurrentPrimaryIpAddressEPNS_6socket6InAddrE", "offline: no IP (192.168.1.2 with DM_ONLINE=1)", Result, h_nifm_GetIp, uint32_t *a) { if (nx_on()) { uint8_t ip[4]; if (a && nx_local_ip(ip)) { memcpy(a, ip, 4); return RES_OK; } }
+HLE_FORCE_BIG("_ZN2nn4nifm26GetCurrentPrimaryIpAddressEPNS_6socket6InAddrE", "offline: no IP (192.168.1.2 with DM_ONLINE=1)", Result, h_nifm_GetIp, uint32_t *a) { 
     if (a) { static const uint8_t ip[4] = {192, 168, 1, 2}; if (dm_online()) memcpy(a, ip, 4); else *a = 0; }
     NET_TRACE("nifm::GetCurrentPrimaryIpAddress -> %s", dm_online() ? "192.168.1.2" : "fail");
     return dm_online() ? RES_OK : RES_FAIL;
@@ -51,18 +49,7 @@ HLE_FORCE("_ZN2nn4nifm22GetCurrentProxySettingEPNS0_12ProxySettingE", "offline: 
 static Result nsd_resolve(const char *fn, void *out, const void *in) {
     NET_TRACE("nsd::%s \"%.80s\" -> %s", fn, in ? (const char *)in : "?", dm_online() ? "same name" : "fail");
     if (!dm_online() || !out || !in) return RES_FAIL;
-    if (nx_on()) {   // Banana-Den: the console puts its environment in for a "%" ("lp1", as GetEnvironmentIdentifier says): Pia's and gRPC's server names come here first
-        char name[256]; int n = 0;
-        for (int i = 0; i < 256 && ((const char *)in)[i] && n < 255; i++) {
-            char ch = ((const char *)in)[i];
-            if (ch != '%') { name[n++] = ch; continue; }
-            for (const char *env = "lp1"; *env && n < 255; env++) name[n++] = *env;
-        }
-        name[n] = 0;
-        memset(out, 0, 256); memcpy(out, name, (size_t)n + 1);
-        static _Atomic int said; if (atomic_fetch_add(&said, 1) < 40) LOG("nextendo: nsd %s \"%.80s\" -> \"%s\"", fn, (const char *)in, name);
-        return RES_OK;
-    }
+    
     if (out != in) memcpy(out, in, 256);
     return RES_OK;
 }
@@ -126,7 +113,7 @@ static int efd_fcntl(int fd, int cmd, long arg, int *out) {   // 1 when fd was a
     }
     pthread_mutex_unlock(&g_efd_mu); return i >= 0;
 }
-HLE_FORCE_BIG("_ZN2nn6socket7EventFdEmNS0_12EventFdFlagsE", "eventfd: a local counter (no network needed)", int, h_sk_EventFd, uint64_t v, int f) { if (nx_on()) return nx_eventfd(v, f);
+HLE_FORCE_BIG("_ZN2nn6socket7EventFdEmNS0_12EventFdFlagsE", "eventfd: a local counter (no network needed)", int, h_sk_EventFd, uint64_t v, int f) { 
     pthread_mutex_lock(&g_efd_mu); int i = 0;
     while (i < EFD_MAX && g_efd[i].used) i++;
     if (i < EFD_MAX) { g_efd[i].used = 1; g_efd[i].count = v; g_efd[i].nonblock = (f & EFD_NONBLOCK) != 0; g_efd[i].sem = (f & EFD_SEMAPHORE) != 0; }
@@ -135,7 +122,7 @@ HLE_FORCE_BIG("_ZN2nn6socket7EventFdEmNS0_12EventFdFlagsE", "eventfd: a local co
     { static _Atomic int once; if (!atomic_exchange(&once, 1)) LOG("eventfd: served by the host (first: descriptor %d, flags %#x)", EFD_BASE + i, f); }
     return EFD_BASE + i;
 }
-HLE_FORCE_BIG("_ZN2nn6socket11EventFdReadEiPm", "eventfd: takes the counter (or 1 with the semaphore flag)", int, h_sk_EventFdRead, int fd, uint64_t *v) { if (nx_on()) return nx_eventfd_read(fd, v);
+HLE_FORCE_BIG("_ZN2nn6socket11EventFdReadEiPm", "eventfd: takes the counter (or 1 with the semaphore flag)", int, h_sk_EventFdRead, int fd, uint64_t *v) { 
     pthread_mutex_lock(&g_efd_mu); int i;
     while ((i = efd_slot(fd)) >= 0 && !g_efd[i].count && !g_efd[i].nonblock) efd_wait(-1);
     int r = i < 0 ? -2 : !g_efd[i].count ? -1 : 0;
@@ -143,7 +130,7 @@ HLE_FORCE_BIG("_ZN2nn6socket11EventFdReadEiPm", "eventfd: takes the counter (or 
     pthread_mutex_unlock(&g_efd_mu);
     return r == -2 ? efd_err(SK_EBADF, LIBC_EBADF) : r ? efd_err(SK_EAGAIN, LIBC_EAGAIN) : 0;
 }
-HLE_FORCE_BIG("_ZN2nn6socket12EventFdWriteEim", "eventfd: adds to the counter", int, h_sk_EventFdWrite, int fd, uint64_t v) { if (nx_on()) return nx_eventfd_write(fd, v);
+HLE_FORCE_BIG("_ZN2nn6socket12EventFdWriteEim", "eventfd: adds to the counter", int, h_sk_EventFdWrite, int fd, uint64_t v) { 
     pthread_mutex_lock(&g_efd_mu); int i;
     if (v == UINT64_MAX) { pthread_mutex_unlock(&g_efd_mu); return efd_err(SK_EINVAL, LIBC_EINVAL); }
     while ((i = efd_slot(fd)) >= 0 && g_efd[i].count > UINT64_MAX - 1 - v && !g_efd[i].nonblock) efd_wait(-1);
@@ -198,7 +185,6 @@ static int coop_mixed_poll(coop_node *cn, sk_pollfd *p, uint64_t n, int ms) {
     }
 }
 int dm_sk_poll(void *fds, uint64_t n, int ms) {   // also hle_offline.c's plain pollfd form
-    if (nx_on()) return nx_poll(fds, n, ms);   // Banana-Den: Nextendo's host sockets and eventfds (hle_nextendo.c)
     { coop_node *cn = dm_coop_node(); if (cn) { sk_pollfd *q = fds; for (uint64_t i = 0; i < n; i++) if (q[i].fd >= COOP_FD_BASE && coop_vnet_is(cn, q[i].fd)) return coop_mixed_poll(cn, q, n, ms); } }
     sk_pollfd *p = fds; int any = 0;
     pthread_mutex_lock(&g_efd_mu);
@@ -218,7 +204,7 @@ int dm_sk_poll(void *fds, uint64_t n, int ms) {   // also hle_offline.c's plain 
     return ready;
 }
 int dm_sk_select(int nfds, const uint64_t *r, const uint64_t *w, const uint64_t *e, const int64_t *tv) {   // fd_set: 1024 bits; timeval: {i64 seconds, i64 microseconds}
-    if (nx_on()) return nx_select(nfds, (uint64_t *)r, (uint64_t *)w, (uint64_t *)e, tv);
+    
     uint64_t *sets[3] = {(uint64_t *)r, (uint64_t *)w, (uint64_t *)e}, want[3][16] = {{0}}; int any = 0;
     if (nfds > 1024) nfds = 1024;
     coop_node *cn = dm_coop_node();   // made (once) before the eventfd lock is taken
@@ -244,123 +230,122 @@ int dm_sk_select(int nfds, const uint64_t *r, const uint64_t *w, const uint64_t 
     for (int i = 0; i < np; i++) if (p[i].revents) { int k = from[i]; sets[k][p[i].fd >> 6] |= 1ull << (p[i].fd & 63); }
     return got;
 }
-SKF("_ZN2nn6socket6SocketENS0_6FamilyENS0_4TypeENS0_8ProtocolE", h_sk_Socket, int a, int b, int c) { if (nx_on()) return nx_socket(a, b, c); coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); return sk_fail(); }
-SKF("_ZN2nn6socket4BindEiPKNS0_8SockAddrEj", h_sk_Bind, int s, const void *a, unsigned n) { if (nx_on()) return nx_bind(s, a, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_bind(dm_coop_node(), s, a, n)); return sk_fail(); }
-SKF("_ZN2nn6socket7ConnectEiPKNS0_8SockAddrEj", h_sk_Connect, int s, const void *a, unsigned n) { if (nx_on()) return nx_connect(s, a, n); (void)s; (void)a; (void)n; return sk_fail(); }
-SKF("_ZN2nn6socket6ListenEii", h_sk_Listen, int s, int n) { if (nx_on()) return nx_listen(s, n); (void)s; (void)n; return sk_fail(); }
-SKF("_ZN2nn6socket6AcceptEiPNS0_8SockAddrEPj", h_sk_Accept, int s, void *a, unsigned *n) { if (nx_on()) return nx_accept(s, a, n); (void)s; (void)a; (void)n; return sk_fail(); }
-SKF("_ZN2nn6socket5CloseEi", h_sk_Close, int s) { if (nx_on()) return nx_close(s); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_close(dm_coop_node(), s)); return efd_close(s) ? 0 : sk_fail(); }
-SKF("_ZN2nn6socket11GetPeerNameEiPNS0_8SockAddrEPj", h_sk_GetPeerName, int s, void *a, unsigned *n) { if (nx_on()) return nx_getpeername(s, a, n); (void)s; (void)a; (void)n; return sk_fail(); }
-SKF("_ZN2nn6socket11GetSockNameEiPNS0_8SockAddrEPj", h_sk_GetSockName, int s, void *a, unsigned *n) { if (nx_on()) return nx_getsockname(s, a, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_getsockname(dm_coop_node(), s, a, n)); return sk_fail(); }
-SKF("_ZN2nn6socket10GetSockOptEiNS0_5LevelENS0_6OptionEPvPj", h_sk_GetSockOpt, int s, int l, int o, void *v, unsigned *n) { if (nx_on()) return nx_getsockopt(s, l, o, v, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_getsockopt(dm_coop_node(), s, l, o, v, n)); return sk_fail(); }
-SKF("_ZN2nn6socket10SetSockOptEiNS0_5LevelENS0_6OptionEPKvj", h_sk_SetSockOpt, int s, int l, int o, const void *v, unsigned n) { if (nx_on()) return nx_setsockopt(s, l, o, v, n); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_setsockopt(dm_coop_node(), s, l, o, v, n)); return sk_fail(); }
-SKF("_ZN2nn6socket5FcntlEiNS0_12FcntlCommandEz", h_sk_Fcntl, int s, int c, long a) { if (nx_on()) return nx_fcntl(s, c, a); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_fcntl(dm_coop_node(), s, c, (int)a)); int r; return efd_fcntl(s, c, a, &r) ? r : sk_fail(); }
+SKF("_ZN2nn6socket6SocketENS0_6FamilyENS0_4TypeENS0_8ProtocolE", h_sk_Socket, int a, int b, int c) { coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); return sk_fail(); }
+SKF("_ZN2nn6socket4BindEiPKNS0_8SockAddrEj", h_sk_Bind, int s, const void *a, unsigned n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_bind(dm_coop_node(), s, a, n)); return sk_fail(); }
+SKF("_ZN2nn6socket7ConnectEiPKNS0_8SockAddrEj", h_sk_Connect, int s, const void *a, unsigned n) { (void)s; (void)a; (void)n; return sk_fail(); }
+SKF("_ZN2nn6socket6ListenEii", h_sk_Listen, int s, int n) { (void)s; (void)n; return sk_fail(); }
+SKF("_ZN2nn6socket6AcceptEiPNS0_8SockAddrEPj", h_sk_Accept, int s, void *a, unsigned *n) { (void)s; (void)a; (void)n; return sk_fail(); }
+SKF("_ZN2nn6socket5CloseEi", h_sk_Close, int s) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_close(dm_coop_node(), s)); return efd_close(s) ? 0 : sk_fail(); }
+SKF("_ZN2nn6socket11GetPeerNameEiPNS0_8SockAddrEPj", h_sk_GetPeerName, int s, void *a, unsigned *n) { (void)s; (void)a; (void)n; return sk_fail(); }
+SKF("_ZN2nn6socket11GetSockNameEiPNS0_8SockAddrEPj", h_sk_GetSockName, int s, void *a, unsigned *n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_getsockname(dm_coop_node(), s, a, n)); return sk_fail(); }
+SKF("_ZN2nn6socket10GetSockOptEiNS0_5LevelENS0_6OptionEPvPj", h_sk_GetSockOpt, int s, int l, int o, void *v, unsigned *n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_getsockopt(dm_coop_node(), s, l, o, v, n)); return sk_fail(); }
+SKF("_ZN2nn6socket10SetSockOptEiNS0_5LevelENS0_6OptionEPKvj", h_sk_SetSockOpt, int s, int l, int o, const void *v, unsigned n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_setsockopt(dm_coop_node(), s, l, o, v, n)); return sk_fail(); }
+SKF("_ZN2nn6socket5FcntlEiNS0_12FcntlCommandEz", h_sk_Fcntl, int s, int c, long a) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_fcntl(dm_coop_node(), s, c, (int)a)); int r; return efd_fcntl(s, c, a, &r) ? r : sk_fail(); }
 // SDK 21 overloads Star Fox imports: plain sockaddr, the ShutdownMethod enum, Read / Write and a name lookup without options; SetAllocator keeps nothing, as no session is created
-SKF("_ZN2nn6socket11GetPeerNameEiP8sockaddrPj", h_sk_GetPeerName21, int s, void *a, unsigned *n) { if (nx_on()) return nx_getpeername(s, a, n); (void)s; (void)a; (void)n; return sk_fail(); }
-SKF("_ZN2nn6socket8ShutdownEiNS0_14ShutdownMethodE", h_sk_Shutdown21, int s, int how) { if (nx_on()) return nx_shutdown(s, how); (void)how; if (dm_coop_vfd(s)) return 0; return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket4ReadEiPvm", "bsd socket service (cut)", long, h_sk_Read, int s, void *b, unsigned long n) { if (nx_on()) return nx_recv(s, b, n, 0); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, 0, NULL, NULL)); return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket5WriteEiPKvm", "bsd socket service (cut)", long, h_sk_Write, int s, const void *b, unsigned long n) { if (nx_on()) return nx_send(s, b, n, 0); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, 0, NULL, 0)); return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket16GetHostEntByNameEPKc", "name resolution (cut): NULL", void *, h_sk_GetHostEnt21, const char *n) { if (nx_on()) return nx_gethostbyname(n); (void)n; t_skerr = SK_ENETDOWN; return NULL; }
+SKF("_ZN2nn6socket11GetPeerNameEiP8sockaddrPj", h_sk_GetPeerName21, int s, void *a, unsigned *n) { (void)s; (void)a; (void)n; return sk_fail(); }
+SKF("_ZN2nn6socket8ShutdownEiNS0_14ShutdownMethodE", h_sk_Shutdown21, int s, int how) { (void)how; if (dm_coop_vfd(s)) return 0; return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket4ReadEiPvm", "bsd socket service (cut)", long, h_sk_Read, int s, void *b, unsigned long n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, 0, NULL, NULL)); return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket5WriteEiPKvm", "bsd socket service (cut)", long, h_sk_Write, int s, const void *b, unsigned long n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, 0, NULL, 0)); return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket16GetHostEntByNameEPKc", "name resolution (cut): NULL", void *, h_sk_GetHostEnt21, const char *n) { (void)n; t_skerr = SK_ENETDOWN; return NULL; }
 HLE_FORCE_BIG("_ZN2nn6socket12SetAllocatorEPNS_14MemoryResourceE", "socket library allocator; no session is created, ignored", void, h_sk_SetAlloc, void *r) { (void)r; }
 SKF("_ZN2nn6socket4PollEPNS0_6PollFdEmi", h_sk_Poll, void *f, unsigned long n, int t) { return dm_sk_poll(f, n, t); }
 // The C library's poll (SDK 21's nnmusl, Star Fox): it needs the socket state of the initialization cut above and fails with EFAULT without it, which the game's loop takes as fatal, so it goes
 // to the host's Poll too
 SKF("poll", h_libc_Poll, void *f, unsigned long n, int t) { return dm_sk_poll(f, n, t); }
 SKF("_ZN2nn6socket6SelectEiPNS0_5FdSetES2_S2_PNS0_7TimeValE", h_sk_Select, int n, void *r, void *w, void *e, void *t) { return dm_sk_select(n, r, w, e, t); }
-SKF("_ZN2nn6socket17ResolverGetOptionEPNS0_14ResolverOptionENS0_17ResolverOptionKeyE", h_sk_ResGet, void *o, int k) { if (nx_on()) { if (o) memset((uint8_t *)o + 16, 0, 8); return 0; } (void)o; (void)k; return sk_fail(); }
-SKF("_ZN2nn6socket17ResolverSetOptionERKNS0_14ResolverOptionE", h_sk_ResSet, const void *o) { if (nx_on()) return 0; (void)o; return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket4RecvEiPvmNS0_7MsgFlagE", "bsd socket service (cut)", long, h_sk_Recv, int s, void *b, unsigned long n, int f) { if (nx_on()) return nx_recv(s, b, n, f); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket8RecvFromEiPvmNS0_7MsgFlagEPNS0_8SockAddrEPj", "bsd socket service (cut)", long, h_sk_RecvFrom, int s, void *b, unsigned long n, int f, void *a, unsigned *al) { if (nx_on()) return nx_recvfrom(s, b, n, f, a, al); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, a, al)); return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket4SendEiPKvmNS0_7MsgFlagE", "bsd socket service (cut)", long, h_sk_Send, int s, const void *b, unsigned long n, int f) { if (nx_on()) return nx_send(s, b, n, f); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); return sk_fail(); }
-HLE_FORCE_BIG("_ZN2nn6socket11GetAddrInfoEPKcS2_PKNS0_8AddrInfoEPPS3_", "name resolution (cut): EAI_FAIL", int, h_sk_GetAddrInfo, const char *h, const char *s, const void *hint, void **res) { if (nx_on()) return nx_getaddrinfo(h, s, hint, res, 1);
+SKF("_ZN2nn6socket17ResolverGetOptionEPNS0_14ResolverOptionENS0_17ResolverOptionKeyE", h_sk_ResGet, void *o, int k) { (void)o; (void)k; return sk_fail(); }
+SKF("_ZN2nn6socket17ResolverSetOptionERKNS0_14ResolverOptionE", h_sk_ResSet, const void *o) { (void)o; return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket4RecvEiPvmNS0_7MsgFlagE", "bsd socket service (cut)", long, h_sk_Recv, int s, void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket8RecvFromEiPvmNS0_7MsgFlagEPNS0_8SockAddrEPj", "bsd socket service (cut)", long, h_sk_RecvFrom, int s, void *b, unsigned long n, int f, void *a, unsigned *al) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, a, al)); return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket4SendEiPKvmNS0_7MsgFlagE", "bsd socket service (cut)", long, h_sk_Send, int s, const void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); return sk_fail(); }
+HLE_FORCE_BIG("_ZN2nn6socket11GetAddrInfoEPKcS2_PKNS0_8AddrInfoEPPS3_", "name resolution (cut): EAI_FAIL", int, h_sk_GetAddrInfo, const char *h, const char *s, const void *hint, void **res) { 
     (void)h; (void)s; (void)hint; if (res) *res = NULL; return 4;   // EAI_FAIL
 }
-HLE_FORCE_BIG("_ZN2nn6socket12FreeAddrInfoEPNS0_8AddrInfoE", "pairs with GetAddrInfo (cut)", void, h_sk_FreeAddrInfo, void *ai) { if (nx_on()) { nx_freeaddrinfo(ai); return; } (void)ai; }
-HLE_FORCE_BIG("_ZN2nn6socket16GetHostEntByNameEPKcPKNS0_14ResolverOptionEm", "name resolution (cut): NULL", void *, h_sk_GetHostEnt, const char *n, const void *o, unsigned long c) { if (nx_on()) return nx_gethostbyname(n); (void)n; (void)o; (void)c; t_skerr = SK_ENETDOWN; return NULL; }
+HLE_FORCE_BIG("_ZN2nn6socket12FreeAddrInfoEPNS0_8AddrInfoE", "pairs with GetAddrInfo (cut)", void, h_sk_FreeAddrInfo, void *ai) { (void)ai; }
+HLE_FORCE_BIG("_ZN2nn6socket16GetHostEntByNameEPKcPKNS0_14ResolverOptionEm", "name resolution (cut): NULL", void *, h_sk_GetHostEnt, const char *n, const void *o, unsigned long c) { (void)n; (void)o; (void)c; t_skerr = SK_ENETDOWN; return NULL; }
 HLE_FORCE_BIG("_ZN2nn6socket12GetLastErrorEv", "socket error code kept by the host", int, h_sk_GetLastError, void) { return t_skerr; }
 // C interface
 SKF("nnsocketSocket", h_nsk_Socket, int a, int b, int c) { return h_sk_Socket(a, b, c); }
 SKF("nnsocketBind", h_nsk_Bind, int s, const void *a, unsigned n) { return h_sk_Bind(s, a, n); }
-SKF("nnsocketConnect", h_nsk_Connect, int s, const void *a, unsigned n) { if (nx_on()) return nx_connect(s, a, n); (void)s; (void)a; (void)n; return sk_fail(); }
+SKF("nnsocketConnect", h_nsk_Connect, int s, const void *a, unsigned n) { (void)s; (void)a; (void)n; return sk_fail(); }
 SKF("nnsocketClose", h_nsk_Close, int s) { return h_sk_Close(s); }
-SKF("nnsocketGetPeerName", h_nsk_GetPeerName, int s, void *a, unsigned *n) { if (nx_on()) return nx_getpeername(s, a, n); (void)s; (void)a; (void)n; return sk_fail(); }
+SKF("nnsocketGetPeerName", h_nsk_GetPeerName, int s, void *a, unsigned *n) { (void)s; (void)a; (void)n; return sk_fail(); }
 SKF("nnsocketGetSockName", h_nsk_GetSockName, int s, void *a, unsigned *n) { return h_sk_GetSockName(s, a, n); }
 SKF("nnsocketGetSockOpt", h_nsk_GetSockOpt, int s, int l, int o, void *v, unsigned *n) { return h_sk_GetSockOpt(s, l, o, v, n); }
 SKF("nnsocketSetSockOpt", h_nsk_SetSockOpt, int s, int l, int o, const void *v, unsigned n) { return h_sk_SetSockOpt(s, l, o, v, n); }
 SKF("nnsocketFcntl", h_nsk_Fcntl, int s, int c, long a) { return h_sk_Fcntl(s, c, a); }
 SKF("nnsocketPoll", h_nsk_Poll, void *f, unsigned long n, int t) { return dm_sk_poll(f, n, t); }
-SKF("nnsocketResolverGetOption", h_nsk_ResGet, void *o, int k) { if (nx_on()) { if (o) memset((uint8_t *)o + 16, 0, 8); return 0; } (void)o; (void)k; return sk_fail(); }
-SKF("nnsocketResolverSetOption", h_nsk_ResSet, const void *o) { if (nx_on()) return 0; (void)o; return sk_fail(); }
-HLE_FORCE_BIG("nnsocketRecv", "bsd socket service (cut)", long, h_nsk_Recv, int s, void *b, unsigned long n, int f) { if (nx_on()) return nx_recv(s, b, n, f); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); return sk_fail(); }
-HLE_FORCE_BIG("nnsocketSend", "bsd socket service (cut)", long, h_nsk_Send, int s, const void *b, unsigned long n, int f) { if (nx_on()) return nx_send(s, b, n, f); if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); return sk_fail(); }
-HLE_FORCE_BIG("nnsocketGetHostByNameWithOptions", "name resolution (cut): NULL", void *, h_nsk_GetHost, const char *n, const void *o, unsigned long c) { if (nx_on()) return nx_gethostbyname(n); (void)n; (void)o; (void)c; t_skerr = SK_ENETDOWN; return NULL; }
+SKF("nnsocketResolverGetOption", h_nsk_ResGet, void *o, int k) { (void)o; (void)k; return sk_fail(); }
+SKF("nnsocketResolverSetOption", h_nsk_ResSet, const void *o) { (void)o; return sk_fail(); }
+HLE_FORCE_BIG("nnsocketRecv", "bsd socket service (cut)", long, h_nsk_Recv, int s, void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_recvfrom(dm_coop_node(), s, b, n, f, NULL, NULL)); return sk_fail(); }
+HLE_FORCE_BIG("nnsocketSend", "bsd socket service (cut)", long, h_nsk_Send, int s, const void *b, unsigned long n, int f) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_sendto(dm_coop_node(), s, b, n, f, NULL, 0)); return sk_fail(); }
+HLE_FORCE_BIG("nnsocketGetHostByNameWithOptions", "name resolution (cut): NULL", void *, h_nsk_GetHost, const char *n, const void *o, unsigned long c) { (void)n; (void)o; (void)c; t_skerr = SK_ENETDOWN; return NULL; }
 HLE_FORCE("nnsocketGetLastErrno", "socket error code kept by the host", int, h_nsk_GetErrno, void) { return t_skerr; }
 HLE_FORCE("nnsocketSetLastErrno", "socket error code kept by the host", void, h_nsk_SetErrno, int e) { t_skerr = e; }
 
 // ---------- ssl: offline, Initialize and a context's Create / Destroy succeed, everything else that contacts the service fails ----------
 // A context is a session of the local ssl service, so on Horizon Create works with no network and only a connection needs one; DRAGON QUEST BUILDERS 2 ends its startup when Create fails (main+0x861260).
 // Not cut: Context / Connection construction and destruction, Context::GetContextId (only read and write game objects).
-// D2N: online on Nextendo (nx_on()), the service is hle_nxssl.c's TLS client (mbedTLS); offline every call fails as before. All on the big host stack (TLS needs it)
-#define SSF(m, cname, ...) HLE_FORCE_BIG(m, "ssl service: Nextendo's TLS client when online (hle_nxssl.c), else fails", Result, cname, __VA_ARGS__)
+#define SSF(m, cname, ...) HLE_FORCE_BIG(m, "ssl service (cut): fails", Result, cname, __VA_ARGS__)
 HLE_FORCE("_ZN2nn3ssl10InitializeEv", "same as nnsslInitialize: succeeds, creates no session (cut)", Result, h_ssl_InitCpp, void) { return RES_OK; }
 HLE_FORCE("_ZN2nn3ssl8FinalizeEv", "pairs with Initialize (cut)", Result, h_ssl_FinCpp, void) { return RES_OK; }
-HLE_FORCE_BIG("_ZN2nn3ssl7Context6CreateENS1_10SslVersionE", "a session of the local ssl service: succeeds offline, connects to nothing (cut)", Result, h_ssl_CtxCreate, void *self, int v) { (void)v; if (nx_on()) return nxs_ctx_create(self); (void)self; return RES_OK; }
-HLE_FORCE_BIG("_ZN2nn3ssl7Context7DestroyEv", "pairs with Create (cut)", Result, h_ssl_CtxDestroy, void *self) { if (nx_on()) return nxs_ctx_destroy(self); (void)self; return RES_OK; }
-SSF("_ZN2nn3ssl7Context19RegisterInternalPkiEPmNS1_11InternalPkiE", h_ssl_CtxRegPki, void *self, uint64_t *id, int p) { (void)self; (void)p; if (nx_on()) { if (id) *id = 1; return RES_OK; } (void)id; return RES_FAIL; }
-SSF("_ZN2nn3ssl7Context9RemovePkiEm", h_ssl_CtxRemovePki, void *self, uint64_t id) { (void)self; (void)id; return nx_on() ? RES_OK : RES_FAIL; }
-SSF("_ZN2nn3ssl14BuiltInManager28GetBuiltInCertificateBufSizeEPjPNS0_15CaCertificateIdEj", h_ssl_BiBufSize, uint32_t *o, void *ids, unsigned n) { if (nx_on()) { size_t l; nx_ca(&l); if (o) *o = (uint32_t)(24 + l); return l ? RES_OK : RES_FAIL; } (void)ids; (void)n; if (o) *o = 0; return RES_FAIL; }
+HLE_FORCE_BIG("_ZN2nn3ssl7Context6CreateENS1_10SslVersionE", "a session of the local ssl service: succeeds offline, connects to nothing (cut)", Result, h_ssl_CtxCreate, void *self, int v) { (void)v; (void)self; return RES_OK; }
+HLE_FORCE_BIG("_ZN2nn3ssl7Context7DestroyEv", "pairs with Create (cut)", Result, h_ssl_CtxDestroy, void *self) { (void)self; return RES_OK; }
+SSF("_ZN2nn3ssl7Context19RegisterInternalPkiEPmNS1_11InternalPkiE", h_ssl_CtxRegPki, void *self, uint64_t *id, int p) { (void)self; (void)p; (void)id; return RES_FAIL; }
+SSF("_ZN2nn3ssl7Context9RemovePkiEm", h_ssl_CtxRemovePki, void *self, uint64_t id) { (void)self; (void)id; return RES_FAIL; }
+SSF("_ZN2nn3ssl14BuiltInManager28GetBuiltInCertificateBufSizeEPjPNS0_15CaCertificateIdEj", h_ssl_BiBufSize, uint32_t *o, void *ids, unsigned n) { (void)ids; (void)n; if (o) *o = 0; return RES_FAIL; }
 SSF("_ZN2nn3ssl14BuiltInManager22GetBuiltInCertificatesEPPNS1_22BuiltInCertificateInfoEPhjPNS0_15CaCertificateIdEj", h_ssl_BiCerts, void **o, uint8_t *b, unsigned bs, void *ids, unsigned n) { (void)o; (void)b; (void)bs; (void)ids; (void)n; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection6CreateEPNS0_7ContextE", h_ssl_CnCreate, void *self, void *ctx) { if (nx_on()) return nxs_cn_create(self, ctx); (void)self; (void)ctx; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection7DestroyEv", h_ssl_CnDestroy, void *self) { if (nx_on()) return nxs_cn_destroy(self); (void)self; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection11DoHandshakeEv", h_ssl_CnHandshake, void *self) { if (nx_on()) return nxs_cn_handshake(self); (void)self; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection11DoHandshakeEPjS2_Pcj", h_ssl_CnHandshake4, void *self, uint32_t *sz, uint32_t *cnt, char *b, unsigned bs) { (void)b; (void)bs; if (sz) *sz = 0; if (cnt) *cnt = 0; if (nx_on()) return nxs_cn_handshake(self); (void)self; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection11SetHostNameEPKcj", h_ssl_CnHost, void *self, const char *h, unsigned n) { if (nx_on()) return nxs_cn_set_host(self, h, n); (void)self; (void)h; (void)n; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection9SetIoModeENS1_6IoModeE", h_ssl_CnIoMode, void *self, int m) { if (nx_on()) return nxs_cn_set_iomode(self, m); (void)self; (void)m; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection15SetVerifyOptionENS1_12VerifyOptionE", h_ssl_CnVerify, void *self, int v) { if (nx_on()) return nxs_cn_set_verify(self, v); (void)self; (void)v; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection19SetSessionCacheModeENS1_16SessionCacheModeE", h_ssl_CnCache, void *self, int m) { (void)m; if (nx_on()) return nxs_cn_ok(self); (void)self; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection20SetRenegotiationModeENS1_17RenegotiationModeE", h_ssl_CnReneg, void *self, int m) { (void)m; if (nx_on()) return nxs_cn_ok(self); (void)self; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection9SetOptionENS1_10OptionTypeEb", h_ssl_CnOption, void *self, int o, int v) { (void)o; (void)v; if (nx_on()) return nxs_cn_ok(self); (void)self; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection19SetSocketDescriptorEi", h_ssl_CnSock, void *self, int s) { if (nx_on()) return nxs_cn_set_socket(self, s); (void)self; (void)s; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection19GetSocketDescriptorEPi", h_ssl_CnGetSock, void *self, int *s) { if (nx_on()) return nxs_cn_get_socket(self, s); (void)self; if (s) *s = -1; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection15GetConnectionIdEPm", h_ssl_CnId, void *self, uint64_t *o) { if (nx_on()) return nxs_cn_id(self, o); (void)self; if (o) *o = 0; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection12GetLastErrorEPNS_6ResultE", h_ssl_CnLastErr, void *self, uint32_t *r) { if (nx_on()) return nxs_cn_last_error(self, r); (void)self; if (r) *r = RES_FAIL; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection18GetVerifyCertErrorEPNS_6ResultE", h_ssl_CnVerifyErr, void *self, uint32_t *r) { if (nx_on()) return nxs_cn_verify_error(self, r); (void)self; if (r) *r = RES_FAIL; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection4PeekEPcPij", h_ssl_CnPeek, void *self, char *b, int *o, unsigned n) { if (nx_on()) { long r = nxs_cn_read(self, b, n, 1); if (o) *o = r < 0 ? 0 : (int)r; uint32_t e = RES_OK; if (r < 0) nxs_cn_last_error(self, &e); return e; } (void)self; (void)b; (void)n; if (o) *o = 0; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection4ReadEPcPij", h_ssl_CnReadR, void *self, char *b, int *o, unsigned n) { if (nx_on()) { long r = nxs_cn_read(self, b, n, 0); if (o) *o = r < 0 ? 0 : (int)r; uint32_t e = RES_OK; if (r < 0) nxs_cn_last_error(self, &e); return e; } (void)self; (void)b; (void)n; if (o) *o = 0; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection5WriteEPKcPij", h_ssl_CnWriteR, void *self, const char *b, int *o, unsigned n) { if (nx_on()) { long r = nxs_cn_write(self, b, n); if (o) *o = r < 0 ? 0 : (int)r; uint32_t e = RES_OK; if (r < 0) nxs_cn_last_error(self, &e); return e; } (void)self; (void)b; (void)n; if (o) *o = 0; return RES_FAIL; }
-SSF("_ZN2nn3ssl10Connection4PollEPNS1_9PollEventES3_j", h_ssl_CnPoll, void *self, uint32_t *o, uint32_t *i, unsigned t) { if (nx_on()) return nxs_cn_poll(self, o, i, t); (void)self; (void)o; (void)i; (void)t; return RES_FAIL; }
-HLE_FORCE_BIG("_ZN2nn3ssl10Connection7PendingEv", "ssl service: bytes in hand (hle_nxssl.c when online), else 0", int, h_ssl_CnPending, void *self) { if (nx_on()) return nxs_cn_pending(self); (void)self; return 0; }
-HLE_FORCE_BIG("_ZN2nn3ssl10Connection4ReadEPcj", "ssl service: Nextendo's TLS client when online (hle_nxssl.c), else read returns -1", int, h_ssl_CnRead, void *self, char *b, unsigned n) { if (nx_on()) return (int)nxs_cn_read(self, b, n, 0); (void)self; (void)b; (void)n; return -1; }
-HLE_FORCE_BIG("_ZN2nn3ssl10Connection5WriteEPKcj", "ssl service: Nextendo's TLS client when online (hle_nxssl.c), else write returns -1", int, h_ssl_CnWrite, void *self, const char *b, unsigned n) { if (nx_on()) return (int)nxs_cn_write(self, b, n); (void)self; (void)b; (void)n; return -1; }
+SSF("_ZN2nn3ssl10Connection6CreateEPNS0_7ContextE", h_ssl_CnCreate, void *self, void *ctx) { (void)self; (void)ctx; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection7DestroyEv", h_ssl_CnDestroy, void *self) { (void)self; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection11DoHandshakeEv", h_ssl_CnHandshake, void *self) { (void)self; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection11DoHandshakeEPjS2_Pcj", h_ssl_CnHandshake4, void *self, uint32_t *sz, uint32_t *cnt, char *b, unsigned bs) { (void)b; (void)bs; if (sz) *sz = 0; if (cnt) *cnt = 0; (void)self; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection11SetHostNameEPKcj", h_ssl_CnHost, void *self, const char *h, unsigned n) { (void)self; (void)h; (void)n; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection9SetIoModeENS1_6IoModeE", h_ssl_CnIoMode, void *self, int m) { (void)self; (void)m; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection15SetVerifyOptionENS1_12VerifyOptionE", h_ssl_CnVerify, void *self, int v) { (void)self; (void)v; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection19SetSessionCacheModeENS1_16SessionCacheModeE", h_ssl_CnCache, void *self, int m) { (void)m; (void)self; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection20SetRenegotiationModeENS1_17RenegotiationModeE", h_ssl_CnReneg, void *self, int m) { (void)m; (void)self; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection9SetOptionENS1_10OptionTypeEb", h_ssl_CnOption, void *self, int o, int v) { (void)o; (void)v; (void)self; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection19SetSocketDescriptorEi", h_ssl_CnSock, void *self, int s) { (void)self; (void)s; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection19GetSocketDescriptorEPi", h_ssl_CnGetSock, void *self, int *s) { (void)self; if (s) *s = -1; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection15GetConnectionIdEPm", h_ssl_CnId, void *self, uint64_t *o) { (void)self; if (o) *o = 0; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection12GetLastErrorEPNS_6ResultE", h_ssl_CnLastErr, void *self, uint32_t *r) { (void)self; if (r) *r = RES_FAIL; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection18GetVerifyCertErrorEPNS_6ResultE", h_ssl_CnVerifyErr, void *self, uint32_t *r) { (void)self; if (r) *r = RES_FAIL; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection4PeekEPcPij", h_ssl_CnPeek, void *self, char *b, int *o, unsigned n) { (void)self; (void)b; (void)n; if (o) *o = 0; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection4ReadEPcPij", h_ssl_CnReadR, void *self, char *b, int *o, unsigned n) { (void)self; (void)b; (void)n; if (o) *o = 0; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection5WriteEPKcPij", h_ssl_CnWriteR, void *self, const char *b, int *o, unsigned n) { (void)self; (void)b; (void)n; if (o) *o = 0; return RES_FAIL; }
+SSF("_ZN2nn3ssl10Connection4PollEPNS1_9PollEventES3_j", h_ssl_CnPoll, void *self, uint32_t *o, uint32_t *i, unsigned t) { (void)self; (void)o; (void)i; (void)t; return RES_FAIL; }
+HLE_FORCE_BIG("_ZN2nn3ssl10Connection7PendingEv", "ssl service (cut): nothing in hand", int, h_ssl_CnPending, void *self) { (void)self; return 0; }
+HLE_FORCE_BIG("_ZN2nn3ssl10Connection4ReadEPcj", "ssl service (cut): read returns -1", int, h_ssl_CnRead, void *self, char *b, unsigned n) { (void)self; (void)b; (void)n; return -1; }
+HLE_FORCE_BIG("_ZN2nn3ssl10Connection5WriteEPKcj", "ssl service (cut): write returns -1", int, h_ssl_CnWrite, void *self, const char *b, unsigned n) { (void)self; (void)b; (void)n; return -1; }
 // C interface (nnssl*, Nintendo's libcurl uses it: Mario Kart 8 Deluxe): each is the C++ call with the object first and the Result form of Read / Write / Peek (count through
-// a pointer). Online on Nextendo, hle_nxssl.c serves them as the C++ take-overs above; offline they fail as before. A pointer argument is written only when it points into
+// a pointer); they fail. A pointer argument is written only when it points into
 // the guest's memory (dm_guest_as_contains), so a signature read wrong cannot write through a count or a size
 int dm_guest_as_contains(uintptr_t a);
 static int gp(const void *p) { return p && dm_guest_as_contains((uintptr_t)p); }
-#define SSC(m, cname, ...) HLE_FORCE_BIG(m, "ssl service, C interface: Nextendo's TLS client when online (hle_nxssl.c), else fails", Result, cname, __VA_ARGS__)
-SSC("nnsslConnectionCreate", h_nssl_Create, void *c, void *ctx) { return nx_on() ? nxs_cn_create(c, ctx) : RES_FAIL; }
-SSC("nnsslConnectionDestroy", h_nssl_Destroy, void *c) { return nx_on() ? nxs_cn_destroy(c) : RES_FAIL; }
-SSC("nnsslConnectionDoHandshake", h_nssl_Handshake0, void *c) { return nx_on() ? nxs_cn_handshake(c) : RES_FAIL; }
-SSC("nnsslConnectionDoHandshakeWithCertBuffer", h_nssl_Handshake, void *c) { return nx_on() ? nxs_cn_handshake(c) : RES_FAIL; }   // (the certificate outputs are left as they are: nothing is verified)
-SSC("nnsslConnectionGetConnectionId", h_nssl_GetId, void *c, uint64_t *o) { if (!nx_on()) return RES_FAIL; uint64_t id = 0; uint32_t r = nxs_cn_id(c, &id); if (gp(o)) *o = id; return r; }
-SSC("nnsslConnectionGetNextAlpnProto", h_nssl_GetAlpn, void *c, int *state, int *len, char *b, unsigned n) { (void)b; (void)n; if (!nx_on()) return RES_FAIL; if (gp(state)) *state = 0; if (gp(len)) *len = 0; return nxs_cn_ok(c); }   // (0: not negotiated; the server is http/1.1)
-SSC("nnsslConnectionGetVerifyCertError", h_nssl_VerifyErr, void *c, uint32_t *r) { if (!nx_on()) return RES_FAIL; uint32_t e = 0; nxs_cn_verify_error(c, &e); if (gp(r)) *r = e; return RES_OK; }
-SSC("nnsslConnectionPeek", h_nssl_Peek, void *c, char *b, int *o, unsigned n) { if (!nx_on()) return RES_FAIL; long r = nxs_cn_read(c, b, n, 1); if (gp(o)) *o = r < 0 ? 0 : (int)r; uint32_t e = RES_OK; if (r < 0) nxs_cn_last_error(c, &e); return e; }
-SSC("nnsslConnectionRead", h_nssl_Read, void *c, char *b, int *o, unsigned n) { if (!nx_on()) return RES_FAIL; long r = nxs_cn_read(c, b, n, 0); if (gp(o)) *o = r < 0 ? 0 : (int)r; uint32_t e = RES_OK; if (r < 0) nxs_cn_last_error(c, &e); return e; }
-SSC("nnsslConnectionWrite", h_nssl_Write, void *c, const char *b, int *o, unsigned n) { if (!nx_on()) return RES_FAIL; long r = nxs_cn_write(c, b, n); if (gp(o)) *o = r < 0 ? 0 : (int)r; uint32_t e = RES_OK; if (r < 0) nxs_cn_last_error(c, &e); return e; }
+#define SSC(m, cname, ...) HLE_FORCE_BIG(m, "ssl service, C interface (cut): fails", Result, cname, __VA_ARGS__)
+SSC("nnsslConnectionCreate", h_nssl_Create, void *c, void *ctx) { return RES_FAIL; }
+SSC("nnsslConnectionDestroy", h_nssl_Destroy, void *c) { return RES_FAIL; }
+SSC("nnsslConnectionDoHandshake", h_nssl_Handshake0, void *c) { return RES_FAIL; }
+SSC("nnsslConnectionDoHandshakeWithCertBuffer", h_nssl_Handshake, void *c) { return RES_FAIL; }   // (the certificate outputs are left as they are: nothing is verified)
+SSC("nnsslConnectionGetConnectionId", h_nssl_GetId, void *c, uint64_t *o) { return RES_FAIL; }
+SSC("nnsslConnectionGetNextAlpnProto", h_nssl_GetAlpn, void *c, int *state, int *len, char *b, unsigned n) { (void)b; (void)n; return RES_FAIL; }   // (0: not negotiated; the server is http/1.1)
+SSC("nnsslConnectionGetVerifyCertError", h_nssl_VerifyErr, void *c, uint32_t *r) { return RES_FAIL; }
+SSC("nnsslConnectionPeek", h_nssl_Peek, void *c, char *b, int *o, unsigned n) { return RES_FAIL; }
+SSC("nnsslConnectionRead", h_nssl_Read, void *c, char *b, int *o, unsigned n) { return RES_FAIL; }
+SSC("nnsslConnectionWrite", h_nssl_Write, void *c, const char *b, int *o, unsigned n) { return RES_FAIL; }
 // Pending: the count through a pointer when the second argument is one, else as the return value (both forms are seen in SDKs)
-SSC("nnsslConnectionPending", h_nssl_Pending, void *c, int *o) { if (!nx_on()) return RES_FAIL; int n = nxs_cn_pending(c); if (gp(o)) { *o = n; return RES_OK; } return (Result)n; }
-SSC("nnsslConnectionPoll", h_nssl_Poll, void *c, uint32_t *o, uint32_t *i, unsigned t) { if (!nx_on()) return RES_FAIL; uint32_t in = gp(i) ? *i : 1, out = 0; uint32_t r = nxs_cn_poll(c, &out, &in, t); if (gp(o)) *o = out; return r; }
-SSC("nnsslConnectionSetHostName", h_nssl_SetHost, void *c, const char *h, unsigned n) { return nx_on() && gp(h) ? nxs_cn_set_host(c, h, n) : RES_FAIL; }
-SSC("nnsslConnectionSetIoMode", h_nssl_SetIo, void *c, int m) { return nx_on() ? nxs_cn_set_iomode(c, m) : RES_FAIL; }
-SSC("nnsslConnectionSetNextAlpnProto", h_nssl_SetAlpn, void *c) { return nx_on() ? nxs_cn_ok(c) : RES_FAIL; }   // (the client offers http/1.1, as DEN does for Nextendo)
-SSC("nnsslConnectionSetOption", h_nssl_SetOpt, void *c) { return nx_on() ? nxs_cn_ok(c) : RES_FAIL; }
-SSC("nnsslConnectionSetSessionCacheMode", h_nssl_SetCache, void *c) { return nx_on() ? nxs_cn_ok(c) : RES_FAIL; }
-SSC("nnsslConnectionSetSocketDescriptor", h_nssl_SetSock, void *c, int s) { return nx_on() ? nxs_cn_set_socket(c, s) : RES_FAIL; }
-SSC("nnsslConnectionSetVerifyOption", h_nssl_SetVerify, void *c, int v) { return nx_on() ? nxs_cn_set_verify(c, v) : RES_FAIL; }
-SSC("nnsslConnectionGetSocketDescriptor", h_nssl_GetSock, void *c, int *o) { if (!nx_on()) return RES_FAIL; int s = -1; uint32_t r = nxs_cn_get_socket(c, &s); if (gp(o)) *o = s; return r; }
-SSC("nnsslContextCreate", h_nssl_CtxCreate, void *x) { return nx_on() ? nxs_ctx_create(x) : RES_OK; }   // (offline it succeeds, as the C++ Create: a context needs no network)
-SSC("nnsslContextDestroy", h_nssl_CtxDestroy, void *x) { return nx_on() ? nxs_ctx_destroy(x) : RES_OK; }
-SSC("nnsslContextGetContextId", h_nssl_CtxGetId, void *x, uint64_t *o) { (void)x; if (!nx_on()) return RES_FAIL; if (gp(o)) *o = 1; return RES_OK; }
-SSC("nnsslContextRegisterInternalPki", h_nssl_CtxRegPki, void *x, uint64_t *o) { (void)x; if (!nx_on()) return RES_FAIL; if (gp(o)) *o = 1; return RES_OK; }
-SSC("nnsslContextImportServerPki", h_nssl_CtxImpSrv, void *x, uint64_t *o) { (void)x; if (!nx_on()) { if (gp(o)) *o = 0; return RES_FAIL; } if (gp(o)) *o = 2; return RES_OK; }   // (Nextendo's server is not verified)
+SSC("nnsslConnectionPending", h_nssl_Pending, void *c, int *o) { return RES_FAIL; }
+SSC("nnsslConnectionPoll", h_nssl_Poll, void *c, uint32_t *o, uint32_t *i, unsigned t) { return RES_FAIL; }
+SSC("nnsslConnectionSetHostName", h_nssl_SetHost, void *c, const char *h, unsigned n) { return RES_FAIL; }
+SSC("nnsslConnectionSetIoMode", h_nssl_SetIo, void *c, int m) { return RES_FAIL; }
+SSC("nnsslConnectionSetNextAlpnProto", h_nssl_SetAlpn, void *c) { return RES_FAIL; }
+SSC("nnsslConnectionSetOption", h_nssl_SetOpt, void *c) { return RES_FAIL; }
+SSC("nnsslConnectionSetSessionCacheMode", h_nssl_SetCache, void *c) { return RES_FAIL; }
+SSC("nnsslConnectionSetSocketDescriptor", h_nssl_SetSock, void *c, int s) { return RES_FAIL; }
+SSC("nnsslConnectionSetVerifyOption", h_nssl_SetVerify, void *c, int v) { return RES_FAIL; }
+SSC("nnsslConnectionGetSocketDescriptor", h_nssl_GetSock, void *c, int *o) { return RES_FAIL; }
+SSC("nnsslContextCreate", h_nssl_CtxCreate, void *x) { return RES_OK; }   // (offline it succeeds, as the C++ Create: a context needs no network)
+SSC("nnsslContextDestroy", h_nssl_CtxDestroy, void *x) { return RES_OK; }
+SSC("nnsslContextGetContextId", h_nssl_CtxGetId, void *x, uint64_t *o) { (void)x; return RES_FAIL; }
+SSC("nnsslContextRegisterInternalPki", h_nssl_CtxRegPki, void *x, uint64_t *o) { (void)x; return RES_FAIL; }
+SSC("nnsslContextImportServerPki", h_nssl_CtxImpSrv, void *x, uint64_t *o) { (void)x; if (gp(o)) *o = 0; return RES_FAIL; }

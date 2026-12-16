@@ -82,7 +82,7 @@ final class AdvancedPage {
         fill[0].run();
     }
 
-    private static TextView pill(Context a, String s, View.OnClickListener l) {
+    static TextView pill(Context a, String s, View.OnClickListener l) {
         TextView t = Ui.text(a, s, 14, R.color.bn_text, 700);
         t.setPadding(Ui.dp(a, 12), Ui.dp(a, 8), Ui.dp(a, 12), Ui.dp(a, 8));
         t.setBackground(Ui.ripple(a, Ui.round(Ui.col(a, R.color.bn_tint), Ui.dp(a, 999), 0, 0)));
@@ -179,7 +179,7 @@ final class AdvancedPage {
         return box;
     }
 
-    private static void style(Context a, TextView[] cells, List<String[]> chips, String own) {
+    static void style(Context a, TextView[] cells, List<String[]> chips, String own) {
         int sel = 0;
         for (int i = 1; i < chips.size(); i++) if (chips.get(i)[1].equals(own)) sel = i;
         for (int i = 0; i < cells.length; i++) {
@@ -190,7 +190,7 @@ final class AdvancedPage {
     }
 
     /** Chips side by side, wrapping to the next line when a chip does not fit (a word is never broken) */
-    private static final class Flow extends ViewGroup {
+    static final class Flow extends ViewGroup {
         private final int gap;
         Flow(Context c, int gap) { super(c); this.gap = gap; }
 

@@ -363,6 +363,17 @@ static void steps_check(int which) {
     *mode = 2; dm_fps_lock_tick(); assert(*mode == 2);   // the game picks its own 30 fps form (three or four players): left as it is
     *mode = 0; dm_fps_lock_tick(); assert(*mode == 1);   // and back to its 0: held again
     nxhost_fps_hold60_set(0); dm_fps_lock_tick(); assert(*mode == 0);   // off: the game's own 0
+    // Full game speed at any frame rate (steps_owed): presents on the host's tick, Full game speed on: the frame's time in steps, held; paced presents give 0 back
+    { double debt = 0; int sum = 0; for (int i = 0; i < 45; i++) sum += steps_owed(1.0 / 45, &debt); assert(sum >= 59 && sum <= 61); }   // a second at 45 fps: 60 steps
+    { double debt = 0; int sum = 0; for (int i = 0; i < 60; i++) sum += steps_owed(1.0 / 60, &debt); assert(sum == 60); }   // 60 fps: one a frame
+    { double debt = 0; assert(steps_owed(0.5, &debt) == STEPS_MAX && debt == 0); assert(steps_owed(1.0 / 120, &debt) == 1); }   // a load: 3 steps, no debt; never 0 steps
+    { double debt = 0; int sum = 0; for (int i = 0; i < 30; i++) sum += steps_owed(i % 5 == 0 ? 0.07 : 0.025, &debt); assert(sum >= 60 && sum <= 62); }   // spikes of 70 ms among 25 ms frames: their time paid (1.02 s, 61 steps)
+    setenv("DM_PRESENT_INTERVAL", "display", 1); g_sead_display = -1;
+    dm_fps_lock_tick(); assert(*mode == STEPS_HOLD && *count >= 1 && *count <= STEPS_MAX);   // with or without Hold 60 fps
+    nxhost_fps_hold60_set(1); dm_fps_lock_tick(); assert(*mode == STEPS_HOLD);
+    dm_fps_target_set(30, "test"); dm_fps_lock_tick(); assert(*mode == 2);   // a cap of 30: the game's own 30 fps form, as before
+    dm_fps_target_set(0, "test"); nxhost_fps_hold60_set(0); unsetenv("DM_PRESENT_INTERVAL"); g_sead_display = -1;
+    dm_fps_lock_tick(); assert(*mode == 0);   // presents paced by the interval again: the game's own 0
     munmap(base, len);
 }
 

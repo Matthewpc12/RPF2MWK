@@ -105,7 +105,7 @@
     <string name="home_allow">Allow</string>
     <string name="home_allow_file_access">Allow file access</string>
     <string name="home_back_up_saves">Back up saves</string>
-    <string name="home_banana_native">D2N</string>
+    <string name="home_banana_native">RPF2MWK</string>
     <string name="home_continue_preparing">Continue preparing</string>
     <string name="home_copy_into_the_app">Copy into the app</string>
     <string name="home_delete">Delete</string>
@@ -238,7 +238,7 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_this_launcher_cannot_pin_shortcuts">This launcher cannot pin shortcuts.</string>
     <string name="settings_this_release_has_no_notes">This release has no notes.</string>
-    <string name="settings_to_install_the_update_allow">To install the update, allow D2N to install apps (\"Install unknown apps\"), then come back.</string>
+    <string name="settings_to_install_the_update_allow">To install the update, allow RPF2MWK to install apps (\"Install unknown apps\"), then come back.</string>
     <string name="settings_ui_sounds">UI sounds</string>
     <string name="settings_update">Update</string>
     <string name="settings_updates">Updates</string>
@@ -587,7 +587,7 @@
     <string name="err_no_app_can_open">No app can open %1$s</string>
 
     <!-- placeholders (MainActivity dialogs) -->
-    <string name="settings_adb_control_warning">While it is on, adb, and any other app on this phone, can add games, start Prepare and install or pick a GPU driver through D2N\'s launcher, without asking you. A GPU driver is code that runs inside the game. Turn it on only while you use adb, then off again.</string>
+    <string name="settings_adb_control_warning">While it is on, adb, and any other app on this phone, can add games, start Prepare and install or pick a GPU driver through RPF2MWK\'s launcher, without asking you. A GPU driver is code that runs inside the game. Turn it on only while you use adb, then off again.</string>
     <string name="home_pick_dump_folder_again">Pick the dump folder of %1$s again</string>
     <string name="err_no_game_in_folder">%1$s has no main.npdm (base/exefs/, updates/&lt;version&gt;/exefs/ or exefs/), no .nup file and no game folder in it. Pick the game\'s own folder, its .nup file, or the folder that holds your games.</string>
     <string name="err_nup_rename">%1$s: rename it so that its name ends in ".nup" or ".nsp" (lower case); the game and the tools read only that name.</string>
@@ -712,7 +712,7 @@
     <string name="game_installed_and_picked">Installed and picked %1$s</string>
 
     <!-- placeholders (update, release page, Ui, controller mapping) -->
-    <string name="settings_banana_native_version">D2N %1$s</string>
+    <string name="settings_banana_native_version">RPF2MWK %1$s</string>
     <string name="settings_version_is_available">Version %1$s is available</string>
     <string name="settings_you_have_install_over">You have %1$s. Install over it: saves, packs and settings are kept.</string>
     <string name="settings_apk_size_from">%1$s · %2$s · from %3$s</string>
@@ -745,7 +745,7 @@
         <item>Dark</item>
     </string-array>
     <string-array name="arr_background">
-        <item>D2N</item>
+        <item>RPF2MWK</item>
         <item>Plain</item>
         <item>My picture</item>
     </string-array>
@@ -1195,7 +1195,7 @@
     <string name="prepare_simulated">" (simulated)"</string>
     <string name="prepare_starting">Starting…</string>
     <string name="prepare_name_is_ready_title">%1$s is ready to play</string>
-    <string name="prepare_open_and_tap_play">Open D2N and tap Play.</string>
+    <string name="prepare_open_and_tap_play">Open RPF2MWK and tap Play.</string>
     <string name="prepare_waiting_name">Waiting: %1$s</string>
     <string name="prepare_could_not_prepare_name">Could not prepare %1$s</string>
     <string name="prepare_paused_name">Paused: %1$s</string>
@@ -1214,7 +1214,7 @@
     <string name="prepare_copying_progress">Copying %1$s: %2$s of %3$s GiB (%4$d %%)\n%5$s\n\nKeep the app open. The copy goes to the app\'s own storage, so it needs no All files access.</string>
     <string name="game_turnip_slow_note">Turnip drivers run this game slowly (low performance). A Qualcomm driver, such as 891.14, or System is faster.</string>
     <string name="game_aspect_native_laid_out">" (native: cameras and menus laid out for %1$s)"</string>
-    <string name="game_hold60_text">Off: the game drops to 30 fps when it cannot keep 60, as on the console. On: the game always runs its 60 fps mode and D2N does not hold frames, so it never drops to 30; the frame rate is less even and the game runs a little slower while under 60. Only with the 60 fps cap</string>
+    <string name="game_hold60_text">Off: the game drops to 30 fps when it cannot keep 60, as on the console. On: the game always runs its 60 fps mode and RPF2MWK does not hold frames, so it never drops to 30; the frame rate is less even and the game runs a little slower while under 60. Only with the 60 fps cap</string>
     <string name="game_present_only_note">Experimental for this game: the cap only limits how often the picture is shown, not the game itself. Expect bugs (for example the game running slower or faster).</string>
 
     <!-- second sweep: folders, packs, mapping, controls, profile -->
@@ -1492,77 +1492,56 @@
     <string name="settings_build_preview_channel">Your channel is %1$s: the app moves you to the stable v%2$s when it ships.</string>
     <string name="settings_build_hotfix">You\'re running a hotfix (v%1$s): a small fix between weekly releases. The next weekly release includes it.</string>
     <string name="home_moved_title">Updates are moving to a new lead maintainer</string>
-    <string name="home_moved_body">The next D2N release is built and signed by the new maintainer from now on. It installs once as a new app and receives updates from there. Previous versions keep working. Follow the project page.</string>
+    <string name="home_moved_body">The next RPF2MWK release is built and signed by the new maintainer from now on. It installs once as a new app and receives updates from there. Previous versions keep working. Follow the project page.</string>
     <string name="home_moved_open">Open project page</string>
-    <!-- Banana-Den: Nextendo Network (Nextendo.java) -->
-    <string name="nextendo_section">Nextendo</string>
-    <string name="nextendo_account">Nextendo account</string>
-    <string name="nextendo_not_signed_in">Not signed in: tap to sign in with your Nextendo account</string>
-    <string name="nextendo_signed_in_as">Signed in as %1$s</string>
-    <string name="nextendo_opening_browser">Opening Nextendo\'s sign-in page in your browser…</string>
-    <string name="nextendo_sign_out">Sign out</string>
-    <string name="nextendo_play_online">Play online on Nextendo</string>
-    <string name="nextendo_play_online_note">Mario Kart World\'s online modes use Nextendo Network. Off: the game stays offline. Online play needs version 1.9.0 of the game: Nextendo no longer accepts 1.8.0, which still works offline.</string>
     <!-- D2N -->
-    <string name="d2n_goal">Sign in to Nextendo in Settings, then race online. Help and news are on DEN\'s Discord.</string>
-    <string name="d2n_discord">DEN Discord</string>
-    <string name="d2n_discord_note">Help, bugs and news: support for D2N is there only</string>
-    <string name="d2n_nextendo">Nextendo</string>
-    <string name="d2n_project">The D2N project</string>
+    <string name="d2n_project">The RPF2MWK project</string>
     <string name="d2n_project_note">Its page: the goal, setup and credits (based on Banana Native)</string>
     <!-- D2N: friends and chat -->
-    <string name="d2n_friends">Friends</string>
-    <string name="d2n_refresh">Refresh</string>
-    <string name="d2n_add_friend">Add a friend</string>
-    <string name="d2n_close">Close</string>
-    <string name="d2n_loading">Loading…</string>
-    <string name="d2n_friends_sign_in">Sign in to Nextendo in Settings to see your friends.</string>
-    <string name="d2n_friends_failed">Nextendo did not answer. Check your connection and try again.</string>
-    <string name="d2n_my_code">Your friend code: %1$s</string>
-    <string name="d2n_requests">Friend requests (%1$d)</string>
-    <string name="d2n_friends_count">Friends online: %1$d of %2$d</string>
-    <string name="d2n_no_friends">No friends yet: add one with their friend code.</string>
-    <string name="d2n_sent">Requests sent (%1$d)</string>
-    <string name="d2n_playing">Playing</string>
-    <string name="d2n_playing_game">Playing %1$s</string>
-    <string name="d2n_online">Online</string>
-    <string name="d2n_offline">Offline</string>
-    <string name="d2n_remove_ask">Remove %1$s from your friends?</string>
-    <string name="d2n_remove">Remove</string>
-    <string name="d2n_accept">Accept</string>
-    <string name="d2n_decline">Decline</string>
-    <string name="d2n_add_friend_help">Enter your friend\'s Nextendo friend code.</string>
-    <string name="d2n_send_request">Send the request</string>
-    <string name="d2n_request_sent">Friend request sent.</string>
-    <string name="d2n_code_unknown">No player has this friend code.</string>
-    <string name="d2n_code_own">This is your own friend code.</string>
-    <string name="d2n_list_full">The friend list is full (300).</string>
-    <string name="d2n_chat_loading">Loading the messages…</string>
-    <string name="d2n_chat_hint">Write a message</string>
-    <string name="d2n_chat_send">Send</string>
-    <string name="d2n_chat_error">The chat server did not answer.</string>
-    <string name="d2n_chat_empty">No messages yet: say hello!</string>
-    <string name="d2n_players_online">%1$d players online in Mario Kart World on Nextendo</string>
-    <string name="d2n_players_online_mk8d">%1$d players online in Mario Kart 8 Deluxe on Nextendo</string>
-    <string name="d2n_chat_sending">Sending…</string>
-    <string name="d2n_chat_error_code">The chat server did not answer (%1$d).</string>
-    <string name="d2n_chat_notif_channel">Friends\' messages</string>
-    <string name="d2n_chat_notif_title">%1$s</string>
-    <string name="d2n_chat_notif_new">New message</string>
-    <string name="d2n_chat_notif_many">%1$d new messages</string>
-    <string name="d2n_chat_friend">A friend</string>
-    <string name="d2n_chat_toast">💬 %1$s: %2$s</string>
     <string name="d2n_mkw_icon_label">Mario Kart World</string>
     <string name="d2n_widget_description">Mario Kart World with its own picture: a tap starts the game</string>
     <string name="d2n_widget_short">With the game\'s picture, as a widget</string>
-    <string name="d2n_widget_how">Your home screen does not let apps add shortcuts, so Mario Kart World comes as a widget with its own picture:\n\n1. Go to your home screen and hold an empty spot.\n2. Tap Widgets.\n3. Find D2N, then hold "Mario Kart World" and drop it on your home screen.\n\nA tap on it starts the game straight away.</string>
+    <string name="d2n_widget_how">Your home screen does not let apps add shortcuts, so Mario Kart World comes as a widget with its own picture:\n\n1. Go to your home screen and hold an empty spot.\n2. Tap Widgets.\n3. Find RPF2MWK, then hold "Mario Kart World" and drop it on your home screen.\n\nA tap on it starts the game straight away.</string>
     <string name="d2n_framegen_value">60 fps on screen over the game\'s 30 (Lossless Scaling)</string>
     <string name="d2n_framegen_no_dll">Needs your own Lossless.dll (Settings › Frame generation)</string>
     <string name="d2n_gpu_full">GPU at full speed</string>
     <string name="d2n_gpu_full_on">The GPU at its highest clock while the game draws: steadier frame rate, more heat. Turn it off if the console restarts by itself</string>
     <string name="d2n_gpu_full_off">The console picks the GPU clock itself: cooler, and safer with an overclocked GPU; can cost a few frames</string>
+    <string name="d2n_graphics">Graphics</string>
+    <string name="d2n_lite_model">Model detail</string>
+    <string name="d2n_lite_off">Game\'s own</string>
+    <string name="d2n_lite_lite">Lite</string>
+    <string name="d2n_lite_low">Low</string>
+    <string name="d2n_lite_warning">Replaces the game\'s parameter archive (System/GymlArchive/general_format). A mod that changes the same file stops working while this is on, and other mods may look different. Turn this off to use such a mod.</string>
+    <string name="d2n_lite_racers">Racers detail</string>
+    <string name="d2n_lite_racers_about">For races with many karts on screen: the karts and drivers switch to their simpler models sooner (Lite × 0.8, Low × 0.65, Ultra × 0.5: your own kart near the camera keeps its full model), and their shadows, textures and lights are drawn nearer (× 0.75 / 0.5 / 0.35). On Low and Ultra, a scene the game judges heavy also skips a kart model level. Racers stay visible as far as before.</string>
+    <string name="d2n_lite_vfx">VFX detail</string>
+    <string name="d2n_lite_vfx_about">How far effects are drawn, and the ambient effects (butterflies, leaves, birds): their range and how many at once. Lite × 0.75, Low × 0.5, Ultra × 0.35.</string>
+    <string name="d2n_lite_hold60">Hold 60 fps is on for this game: a frame that takes longer than 1/60 s makes the game play slower (slow motion) instead of dropping to 30 fps. Turn on Full game speed (or turn Hold 60 fps off) under Performance.</string>
+    <string name="d2n_sd865">Snapdragon 865 tuning</string>
+    <string name="d2n_sd865_about">For the Snapdragon 865 / 870 (Adreno 650: Retroid Pocket 5, Pocket Flip 2): anisotropic filtering at most 2x and textures a little softer (+0.5), which saves the GPU\'s memory bandwidth. Auto turns it on only on that chip; a row you set under Advanced wins. The button below sets the cards to levels for it.</string>
+    <string name="d2n_sd865_auto_on">Auto (on: Snapdragon 865 found)</string>
+    <string name="d2n_sd865_auto_off">Auto (off: another chip)</string>
+    <string name="d2n_sd865_on">On</string>
+    <string name="d2n_sd865_off">Off</string>
+    <string name="d2n_sd865_levels">Use the Snapdragon 865 levels</string>
+    <string name="d2n_lite_ultra">Ultra</string>
+    <string name="d2n_lite_custom">Custom</string>
+    <string name="d2n_lite_row_note">Shadows, models, busy scenes, far detail, effects and racers: Game\'s own, Lite, Low or Ultra each; Snapdragon 865 tuning.</string>
+    <string name="d2n_lite_page_intro">Lighter versions of the game\'s own quality tables, made from your dump. Lite is close to the game\'s look, Ultra is for the busiest courses. Karts, items, coins, boost panels and the track keep their draw distance. A change applies at the next start.</string>
+    <string name="d2n_lite_all">Everything</string>
+    <string name="d2n_lite_all_about">Sets the six below to one level.</string>
+    <string name="d2n_lite_detail">Graphics detail</string>
+    <string name="d2n_lite_detail_about">Shadows, textures, scenery and crowd draw distance, effects and grass. Lite × 0.75, Low × 0.5, Ultra × 0.35 (scenery × 0.85 / 0.6 / 0.45).</string>
+    <string name="d2n_lite_model_about">How soon objects switch to their simpler models, foliage too. Lite × 0.75, Low × 0.5, Ultra × 0.35 and each scenery object loses its finest model. Karts and drivers stay at × 0.75 (× 0.6 on Ultra).</string>
+    <string name="d2n_lite_polygon">Polygons in busy scenes</string>
+    <string name="d2n_lite_polygon_about">When the game judges a scene heavy it already uses simpler scenery models; this makes that step stronger (Low and Ultra skip a model level) and draws fewer background cars, nearer. Does nothing in a scene the game does not judge heavy.</string>
+    <string name="d2n_lite_far">Far detail</string>
+    <string name="d2n_lite_far_about">How soon distant scenery switches to its far models, and how far the horizon is drawn. Lite × 0.85, Low × 0.7, Ultra × 0.5.</string>
+    <string name="d2n_lite_prepare">Prepare the game again to make the graphics detail files from your dump.</string>
+    <string name="d2n_lite_pack_missing">The pack has no Graphics table yet (or an older one): the pack step makes it from your dump. The shaders are kept.</string>
     <string name="mii_title">Mii</string>
-    <string name="mii_prompt_text">To show the face of every player\'s Mii, D2N needs the keys (prod.keys) and the firmware of your own console. D2N does not provide them: you can add them yourself if you wish. They are read once to take the Mii files; your keys are not kept.</string>
+    <string name="mii_prompt_text">To show the face of every player\'s Mii, RPF2MWK needs the keys (prod.keys) and the firmware of your own console. RPF2MWK does not provide them: you can add them yourself if you wish. They are read once to take the Mii files; your keys are not kept.</string>
     <string name="mii_add">Add</string>
     <string name="mii_later">Later</string>
     <string name="mii_never">Don\'t show again</string>
@@ -1571,7 +1550,7 @@
     <string name="mii_reading">Reading the firmware…</string>
     <string name="mii_done">Mii faces added. Start Mario Kart 8 Deluxe again to see them.</string>
     <string name="mii_failed">Mii faces not added: %1$s</string>
-    <string name="mii_keys_bad">That file is not a prod.keys D2N can read: %1$s</string>
+    <string name="mii_keys_bad">That file is not a prod.keys RPF2MWK can read: %1$s</string>
     <string name="mii_no_mii">this firmware has no Mii files</string>
     <string name="mii_unavailable">The firmware reader is not in this build.</string>
     <string name="mii_settings_add">Mii: add keys and firmware to see their faces</string>
@@ -1579,15 +1558,18 @@
     <string name="mii_row_add">To see the players\' Mii faces, add your keys and firmware</string>
     <string name="mii_row_have">Faces added: tap to replace</string>
     <string name="imp_title">Convert this game</string>
-    <string name="imp_offer_text">%1$s is encrypted. D2N can convert it into a .nup with your own console\'s keys (prod.keys): the game, its update and its DLC found in the same folder go into one .nup file beside it. This copies the whole game once (a few minutes, and as much free space as the game takes), then the .nup is added as usual.</string>
-    <string name="imp_keys_kept">D2N will ask for your prod.keys once and keep a copy in its private storage, so it does not ask again. D2N does not provide keys.</string>
+    <string name="imp_offer_text">%1$s is encrypted. RPF2MWK can convert it into a .nup with your own console\'s keys (prod.keys): the game, its update and its DLC found in the same folder go into one .nup file beside it. This copies the whole game once (a few minutes, and as much free space as the game takes), then the .nup is added as usual.</string>
+    <string name="imp_keys_kept">RPF2MWK will ask for your prod.keys once and keep a copy in its private storage, so it does not ask again. RPF2MWK does not provide keys.</string>
     <string name="imp_convert">Convert</string>
     <string name="imp_reading">Reading your game…</string>
     <string name="imp_no_game">no game was found in this file</string>
     <string name="imp_no_room">not enough free space: %1$s GB needed, %2$s GB free</string>
     <string name="imp_converting">Converting %1$d file(s), about %2$s GB…</string>
-    <string name="imp_progress">Converting: %1$d %% (%2$s of %3$s GB). Keep D2N open.</string>
+    <string name="imp_progress">Converting: %1$d %% (%2$s of %3$s GB). Keep RPF2MWK open.</string>
     <string name="imp_failed">The game was not converted: %1$s</string>
     <string name="imp_done">%1$s is ready: adding it…</string>
     <string name="imp_no_base">the game itself was not found in this folder: put the game\'s NSP or XCI beside its update and DLC</string>
+    <string name="d2n_load_cache">Load cache</string>
+    <string name="d2n_load_cache_on">Game files are copied to the phone as they load, and read from there next time (for an SD card)</string>
+    <string name="d2n_load_cache_off">Game files are read where they are</string>
 </resources>

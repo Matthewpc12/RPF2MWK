@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- D2N: a dark green night with DEN's mint -->
+    <!-- RPF2MWK: a dark purple night -->
     <!-- Dark mode: a neutral night with the same banana yellow -->
-    <color name="bn_bg">#FF0B1712</color>
-    <color name="bn_card">#FF13241B</color>
-    <color name="bn_card_stroke">#FF1F3A2C</color>
-    <color name="bn_tint">#FF1C3328</color>
-    <color name="bn_banana">#FF2EF08A</color>
-    <color name="bn_banana_deep">#FF22C46E</color>
-    <color name="bn_on_banana">#FF062418</color>
+    <color name="bn_bg">#FF110A1C</color>
+    <color name="bn_card">#FF1B1330</color>
+    <color name="bn_card_stroke">#FF30234D</color>
+    <color name="bn_tint">#FF291D45</color>
+    <color name="bn_banana">#FFA77BFF</color>
+    <color name="bn_banana_deep">#FF8B5CF6</color>
+    <color name="bn_on_banana">#FF1A0640</color>
     <color name="bn_text">#FFF2F2F4</color>
     <color name="bn_text_2">#FFB4B4BC</color>
-    <color name="bn_accent">#FF2EF08A</color>
-    <color name="bn_leaf">#FF7FE3AE</color>
-    <color name="bn_on_leaf">#FF062418</color>
+    <color name="bn_accent">#FFA77BFF</color>
+    <color name="bn_leaf">#FFC4A8FF</color>
+    <color name="bn_on_leaf">#FF1A0640</color>
     <color name="bn_danger">#FFFF9670</color>
     <color name="bn_danger_tint">#FF3D2016</color>
     <color name="bn_warn_tint">#FF3F3014</color>
