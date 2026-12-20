@@ -1524,6 +1524,10 @@
     <string name="d2n_sd865_auto_off">Auto (off: another chip)</string>
     <string name="d2n_sd865_on">On</string>
     <string name="d2n_sd865_off">Off</string>
+    <string name="rpf_post_fx">Post effects</string>
+    <string name="rpf_post_fx_about">The screen blur and the glow the game draws over the picture. Off: a sharper picture without them and a little less GPU work (about 0.5 ms a frame). From the next start.</string>
+    <string name="rpf_post_fx_on">On (game\'s own)</string>
+    <string name="rpf_post_fx_off">Off</string>
     <string name="d2n_sd865_levels">Use the Snapdragon 865 levels</string>
     <string name="rpf_lite_extreme">Ultra performance</string>
     <string name="rpf_general">General</string>

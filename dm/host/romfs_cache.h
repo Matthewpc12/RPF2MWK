@@ -106,6 +106,8 @@ static void rc_setup(int mi) {
     while (d && (de = readdir(d))) {   // a cache of another image (the game updated, another dump)
         size_t kl = strlen(key);
         if (de->d_name[0] == '.' || !strncmp(de->d_name, key, kl)) continue;   // this image's folder and its part
+        unsigned long long k1, k2, k3;   // only the cache's own folders (v2-<hex>-<hex>-<hex>, or v1's hex-only key): DM_ROMFS_CACHE may name a folder of the player's
+        if (sscanf(de->d_name, "v2-%llx-%llx-%llx", &k1, &k2, &k3) != 3 && sscanf(de->d_name, "%llx-%llx-%llx", &k1, &k2, &k3) != 3) continue;
         char old[1300]; snprintf(old, sizeof old, "%s/%s", base, de->d_name);
         nftw(old, rc_rm_cb, 16, FTW_DEPTH | FTW_PHYS); LOG("fs load cache: %s removed (another game image)", old);
     }

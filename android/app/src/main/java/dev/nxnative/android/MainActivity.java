@@ -928,7 +928,7 @@ public final class MainActivity extends Activity {
         help.addView(new Ui.Setting(this, "📨", Tx.s(R.string.common_share_log), v -> shareLog()).value(Tx.s(R.string.settings_the_newest_log)).chevron(this).view);
         help.addView(new Ui.Setting(this, "🧰", Tx.s(R.string.settings_tester_settings), null).toggle(this, Prefs.testerRows(this), (b, on) -> Prefs.testerRows(this, on))
                 .says(Tx.s(R.string.settings_showing_the_rows_made_for), Tx.s(R.string.settings_hidden_a_game_with_resolution)).view);   // (Prefs.simpleRes)
-        if (BuildConfig.NX_PLAY) {   // a test build always takes adb's commands (Prefs.adbControl)
+        if (BuildConfig.NX_PLAY || BuildConfig.NX_RPF2MWK) {   // a test build always takes adb's commands (Prefs.adbControl); RPF2MWK is a release (NX_PLAY stays false only for its save folder name)
             Ui.Setting adb = new Ui.Setting(this, "🛠", Tx.s(R.string.settings_adb_control_debug), null)
                     .value(Tx.s(R.string.settings_lets_adb_commands_add_games));
             adb.toggle(this, Prefs.adbControl(this), (b, on) -> {

@@ -83,6 +83,13 @@ final class LitePage {
             String grp = LiteMod.GROUPS[i];
             content.addView(card(a, Tx.s(TITLES[i]), Tx.s(ABOUT[i]), chips(), true, () -> Prefs.lite(a, id, grp), v -> Prefs.lite(a, id, grp, v), restyle));
         }
+        if (Prefs.skipLayersGame(id)) {   // RPF2MWK: the profile's skip_layers as Post effects (GameActivity passes them as DM_VK_SKIP_FS); the Speedhack row is left out for this page's games
+            List<String[]> fx = new ArrayList<>();
+            fx.add(new String[] {Tx.s(R.string.rpf_post_fx_on), ""});
+            fx.add(new String[] {Tx.s(R.string.rpf_post_fx_off), "off"});
+            content.addView(card(a, Tx.s(R.string.rpf_post_fx), Tx.s(R.string.rpf_post_fx_about), fx, true, () -> Prefs.skipLayers(a, id) ? "off" : "",
+                    v -> Prefs.skipLayers(a, id, v.equals("off")), restyle));
+        }
         for (Runnable r : restyle) r.run();
     }
 

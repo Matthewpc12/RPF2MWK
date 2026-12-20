@@ -1449,6 +1449,10 @@
     <string name="d2n_sd865_auto_off">Auto (désactivé : autre puce)</string>
     <string name="d2n_sd865_on">Activé</string>
     <string name="d2n_sd865_off">Désactivé</string>
+    <string name="rpf_post_fx">Effets d\'image</string>
+    <string name="rpf_post_fx_about">Le flou d\'écran et la lueur que le jeu ajoute à l\'image. Désactivés : une image plus nette, sans eux, et un peu moins de travail pour le GPU (environ 0,5 ms par image). Au prochain lancement.</string>
+    <string name="rpf_post_fx_on">Activés (ceux du jeu)</string>
+    <string name="rpf_post_fx_off">Désactivés</string>
     <string name="d2n_sd865_levels">Utiliser les niveaux Snapdragon 865</string>
     <string name="rpf_lite_extreme">Performance ultra</string>
     <string name="rpf_general">Général</string>

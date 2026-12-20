@@ -112,7 +112,7 @@ Never cut at any level: the track, items, item boxes, coins, boost panels, gates
 
 ## 📥 Install
 
-1. Download the APK from [Releases](../../releases), or build it (see [android/README.md](android/README.md)), and install it.
+1. Download the APK from [Releases](https://github.com/Matthewpc12/RPF2MWK/releases), or build it (see [android/README.md](android/README.md)), and install it.
 2. Install the Turnip driver and select it for the game.
 3. Add your game and let the app **prepare** it once.
 4. In **General › Graphics quality**, start with Balanced; pick Low or Performance if the busiest tracks drop too much, or Ultra performance for the steadiest frame rate (30-50 fps).

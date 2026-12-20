@@ -465,7 +465,7 @@ final class GameSettings {
             vegetation.says(Tx.s(R.string.game_all_grass_and_foliage), Tx.s(R.string.game_less_grass_and_foliage_less));
             options.add(track(recRows, Recommend.VEGETATION, vegetation));
         }
-        if (Prefs.skipLayersGame(id)) {   // a game whose profile names layers the picture covers anyway (game.tsv skip_layers)
+        if (Prefs.skipLayersGame(id) && (prof == null || !prof.lite)) {   // a game whose profile names layers the picture covers anyway (game.tsv skip_layers); a Graphics page game has them there (LitePage: Post effects)
             Ui.Setting hid = new Ui.Setting(a, "🚀", Tx.s(R.string.game_hidden_layers_off), null).toggle(a, Prefs.skipLayers(a, id), (b, on) -> { Prefs.skipLayers(a, id, on); refresh[0].run(); });
             hid.badge(Tx.s(R.string.game_experimental)).says(Tx.s(R.string.game_skips_layers_drawn_over_later), Tx.s(R.string.game_draws_every_layer));
             options.add(track(recRows, Recommend.SKIP_LAYERS, hid));

@@ -7,7 +7,7 @@ Banana Native was started by **moceure**, who handed the project over on 30 Nove
 | Lead maintainer | [Wick3dPhant0m](https://git.eden-emu.dev/Wick3dPhant0m) | Direction, merges, releases, the release signing key |
 | Co-maintainer | [cr1stian](https://git.eden-emu.dev/cr1stian) (when accepted) | Review, merges, triage |
 
-Everyone whose pull requests are part of Banana Native is listed under Contributors in the [README](README.md#contributors).
+Everyone whose pull requests are part of Banana Native is listed under Contributors in the README.
 
 ## How the project is run now
 

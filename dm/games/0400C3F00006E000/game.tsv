@@ -142,3 +142,6 @@ lite_cut	grass	ProceduralGrassLodDistanceParam/	LodDist/*	0.85	0.6	0.3	0.05
 lite_cut	grass	ProceduralGrassLodDistanceParam/	AreaDist	0.85	0.6	0.3	0.05
 lite_cut	vfx	EnvironmentalEffectInfo/	EmitDistRange/Y	0.85	0.6	0.3	0.05
 lite_cut	vfx	EnvironmentalEffectInfo/	MaxNum	0.85	0.6	0.3	0.05
+# Post effects (Graphics › Post effects, RPF2MWK; skip_layers): the screen blur at 640x360 (a71bb4947bf8f4e8, 0.30-0.52 ms a frame) and the glow at 320x180 (6785849c94fdb990, 0.17 ms),
+# found by DM_VK_GPUPROF on the RPF2 (2026-12-20) and skipped live with DM_VK_SKIP_FS: the picture stays whole; their intensity words at 0 do not skip them. Not a403174be00ce2d4 (640x360: skipped, the screen goes black)
+skip_layers	a71bb4947bf8f4e8,6785849c94fdb990
