@@ -34,6 +34,13 @@ GPU drivers compared on the same race:
 | TurnipZ v0.5.0 | 19-25 fps, graphics glitches on loading screens |
 | The phone's own Qualcomm driver | cannot run the game (it offers Vulkan 1.1 only) |
 
+## 🆕 New in 1.1.3 (preview)
+
+- **Post effects** switch (beta) on the Graphics page: turning it Off removes the game's screen blur and glow for a little more GPU headroom. It is a test switch, but it can help on the busiest tracks.
+- A built-in list of about 2,000 of the game's shaders is prepared ahead of time, so fewer shaders are built for the first time in the middle of a race.
+- Launch commands from other apps (save folder, GPU driver, Prepare) are refused unless **Settings › Help › ADB control** is on.
+- The load cache only ever deletes its own folders.
+
 ## ⚙️ Settings
 
 Hold the game's tile (or open the in-game menu) for its settings; the app's own Settings page keeps only what is not about the game (controls, display, storage, updates). The game's settings come in three levels:
@@ -75,6 +82,7 @@ Never cut at any level: the track, items, item boxes, coins, boost panels, gates
 | Setting | What it does |
 |---|---|
 | **Graphics** page | Graphics quality for each part on its own, each at Default, Balanced, Low, Performance or Ultra performance: textures and scenery, shadows and lights, grass and foliage, model detail, polygons in busy scenes, far detail, effects and racers. It also has the **Snapdragon 865 tuning**: anisotropic filtering at most 2x and slightly softer textures, to save GPU memory bandwidth (Auto turns it on on a Snapdragon 865 / 870). |
+| **Post effects** (Graphics page, **beta**) | Off skips the screen blur and the glow the game draws over the picture: a sharper picture and about 0.5-0.7 ms less GPU work a frame. New in 1.1.3 and still being tested: try it, and turn it back On if something looks wrong. Takes effect from the next start. |
 | **Upscaler**, **Full game speed**, **Dynamic resolution**, **Frame generation** | The picture's scaling and sharpness; the game keeps its real speed below 60 fps; and the rest of the speed options. |
 | **RAM saver**, **RAM saver: Ultra** | Keep textures and shaders in a file instead of RAM, and with Ultra leave out the two finest texture levels. Both are on by default on 8 GB devices; turn Ultra off for sharper textures if the game stays stable. |
 
@@ -84,6 +92,7 @@ Never cut at any level: the track, items, item boxes, coins, boost panels, gates
 |---|---|
 | **GPU at full speed**, **Keep GPU clock up** | More speed, more heat. |
 | **Use fast cores**, shader and render-pass switches | For troubleshooting. |
+| **ADB control** (Settings › Help) | Lets a computer start the game, pick a save folder or a GPU driver over adb. Off by default; leave it off unless you are testing. |
 | **Advanced switches** | Every switch the app has, including the **GPU drawing mode (Turnip)**: Automatic, Tiles or Direct to memory. |
 
 ## 👍 Ups
