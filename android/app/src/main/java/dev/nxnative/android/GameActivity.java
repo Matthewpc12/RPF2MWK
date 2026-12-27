@@ -578,7 +578,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (Prefs.steps(id) && Prefs.decouple(this, id)) env.add("DM_PRESENT_INTERVAL=display");   // Hold 60 fps: one step a frame at the cap of 60 (the in-game panel changes it live)
         {   // D2N: the load cache in internal storage (not backed up); off: its copies are removed
             File lc = new File(getNoBackupFilesDir(), "romfs-cache/" + id);
-            if (Prefs.loadCache(this, id, getIntent().getStringExtra("game"))) env.add("DM_ROMFS_CACHE=" + lc);
+            if (Prefs.loadCache(this, id, getIntent().getStringExtra("game"))) { env.add("DM_ROMFS_CACHE=" + lc); env.add("DM_ROMFS_CACHE_MB=" + Prefs.loadCacheMb(this, id)); }   // RPF2MWK: Load cache size
             else if (lc.exists()) new Thread(() -> Pack.removeDir(lc)).start();
         }
         String gpuNote = GpuDriver.env(this, id, env);   // the game's GPU driver, else the main screen's (DM_VK_DRIVER)

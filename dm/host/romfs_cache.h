@@ -4,7 +4,7 @@
 // the RomFS image (a .nup, a RomFS image file), a background thread copies the whole file (a NUP's compressed one decompressed) into <DM_ROMFS_CACHE>/<image key>/<path>;
 // that folder is the last RomFS overlay (rom_overlay_path), so every later open of it reads the copy, and the player's mods and the launcher's own overlays, which come
 // before it, still win. The image key is the image's size, its modification time and its entry count: another image (an update) gets a new folder and the old ones are
-// removed. The cache stops at DM_ROMFS_CACHE_MB (default 4096) or when the cache's filesystem would keep under DM_ROMFS_CACHE_FREE_MB free (default 4096). The thread
+// removed. The cache stops at DM_ROMFS_CACHE_MB (default 4096; a cache already over it is cut back at the start, newest copies first: rc_trim) or when the cache's filesystem would keep under DM_ROMFS_CACHE_FREE_MB free (default 4096). The thread
 // copies only while the game has not read for 300 ms (a load screen's reads come first), at the lowest priority, a file at a time through <folder>.part and a rename,
 // so a file in the folder is whole. Only for the game's RomFS mount when it is an image (MountRom): a folder RomFS is read as it is
 #pragma once
@@ -27,6 +27,31 @@ static void rc_note_read(void) { if (g_rc.on) atomic_store(&g_rc.last_read_ns, r
 static uint64_t rc_sum;
 static int rc_sum_cb(const char *p, const struct stat *st, int type, struct FTW *f) { (void)p; (void)f; if (type == FTW_F) { rc_sum += (uint64_t)st->st_size; g_rc.files++; } return 0; }
 static int rc_rm_cb(const char *p, const struct stat *st, int type, struct FTW *f) { (void)st; (void)f; return type == FTW_DP ? rmdir(p) : unlink(p); }
+
+// RPF2MWK: a cache over its limit (the player lowered Load cache size) is cut back before the game opens anything: the newest copies go first, so the files every start
+// reads (boot, the menus: copied first) stay
+typedef struct { char *path; time_t mt; uint64_t size; } rc_file;
+static rc_file *rc_list; static size_t rc_n, rc_cap_n;
+static int rc_list_cb(const char *p, const struct stat *st, int type, struct FTW *f) {
+    (void)f; if (type != FTW_F) return 0;
+    if (rc_n == rc_cap_n) { size_t c = rc_cap_n ? rc_cap_n * 2 : 1024; rc_file *n = realloc(rc_list, c * sizeof *n); if (!n) return 1; rc_list = n; rc_cap_n = c; }
+    char *d = strdup(p); if (!d) return 1;
+    rc_list[rc_n++] = (rc_file){ d, st->st_mtime, (uint64_t)st->st_size };
+    return 0;
+}
+static int rc_newest_first(const void *a, const void *b) { time_t x = ((const rc_file *)a)->mt, y = ((const rc_file *)b)->mt; return (x < y) - (x > y); }
+static void rc_trim(void) {
+    uint64_t was = g_rc.used, files = g_rc.files;
+    rc_n = 0; nftw(g_rc.dir, rc_list_cb, 16, FTW_PHYS);
+    qsort(rc_list, rc_n, sizeof *rc_list, rc_newest_first);
+    for (size_t i = 0; i < rc_n; i++) {
+        if (g_rc.used > g_rc.cap && !unlink(rc_list[i].path)) { g_rc.used -= rc_list[i].size; g_rc.files--; }
+        free(rc_list[i].path);
+    }
+    free(rc_list); rc_list = NULL; rc_n = rc_cap_n = 0;
+    LOG("fs load cache: cut to its limit of %llu MiB: %.0f MiB in %llu files -> %.0f MiB in %llu files", (unsigned long long)(g_rc.cap >> 20),
+        was / 1048576.0, (unsigned long long)files, g_rc.used / 1048576.0, (unsigned long long)g_rc.files);
+}
 
 static int rc_mkdirs(char *p) {   // the folders of the file path p
     for (char *s = strchr(p + 1, '/'); s; s = strchr(s + 1, '/')) { *s = 0; int r = mkdir(p, 0770); *s = '/'; if (r && errno != EEXIST) return 0; }
@@ -118,6 +143,7 @@ static void rc_setup(int mi) {
     const char *e = getenv("DM_ROMFS_CACHE_MB"); g_rc.cap = (uint64_t)(e ? atoll(e) : 4096) << 20;
     e = getenv("DM_ROMFS_CACHE_FREE_MB"); g_rc.keep_free = (uint64_t)(e ? atoll(e) : 4096) << 20;
     rc_sum = 0; g_rc.files = 0; nftw(g_rc.dir, rc_sum_cb, 16, FTW_PHYS); g_rc.used = rc_sum;
+    if (g_rc.used > g_rc.cap) rc_trim();
     size_t ol = strlen(m->overlay);
     if (ol + 1 + strlen(g_rc.dir) + 1 > sizeof m->overlay) { LOG("[RED] fs load cache: the overlay list is full: off"); return; }
     if (ol) strcat(m->overlay, ":");

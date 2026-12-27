@@ -913,7 +913,7 @@
     <string name="ready_timeline_semaphores_the_game_s">Timeline semaphores: los fences del juego se construyen sobre ellos</string>
     <string name="ready_a_graphics_and_compute_queue">Una cola de gráficos y cómputo: todo se envía a una cola así</string>
     <string name="ready_vulkan_1_3_gpu_driver">Controlador de GPU Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3</string>
-    <string name="ready_vulkan_1_3_loader_the">Loader de Vulkan 1.3: la reproducción gráfica está escrita para Vulkan 1.3</string>
+    <string name="ready_vulkan_1_1_loader_the">Loader de Vulkan 1.1: la reproducción gráfica está escrita para Vulkan 1.3</string>
     <string name="ready_android_12_or_newer_the">Android 12 o posterior (experimental): la app está hecha para él</string>
     <string name="ready_android_13_or_newer_the">Android 13 o posterior: la app está hecha para él</string>
     <string name="ready_start_failed">el inicio falló</string>

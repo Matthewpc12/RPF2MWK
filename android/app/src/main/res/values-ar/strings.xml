@@ -928,7 +928,7 @@
     <string name="ready_timeline_semaphores_the_game_s">إشارات الخط الزمني: تُبنى عليها أسوار اللعبة</string>
     <string name="ready_a_graphics_and_compute_queue">طابور رسوميات وحوسبة: يُرسل كل شيء إلى طابور واحد كهذا</string>
     <string name="ready_vulkan_1_3_gpu_driver">تعريف GPU يدعم Vulkan 1.3: إعادة تشغيل الرسوميات مكتوبة لـ Vulkan 1.3</string>
-    <string name="ready_vulkan_1_3_loader_the">محمّل Vulkan 1.3: إعادة تشغيل الرسوميات مكتوبة لـ Vulkan 1.3</string>
+    <string name="ready_vulkan_1_1_loader_the">محمّل Vulkan 1.1: إعادة تشغيل الرسوميات مكتوبة لـ Vulkan 1.3</string>
     <string name="ready_android_12_or_newer_the">Android 12 أو أحدث (تجريبي): التطبيق مبني له</string>
     <string name="ready_android_13_or_newer_the">Android 13 أو أحدث: التطبيق مبني له</string>
     <string name="ready_start_failed">فشل البدء</string>

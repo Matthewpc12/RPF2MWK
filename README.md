@@ -34,7 +34,13 @@ GPU drivers compared on the same race:
 | TurnipZ v0.5.0 | 19-25 fps, graphics glitches on loading screens |
 | The phone's own Qualcomm driver | cannot run the game (it offers Vulkan 1.1 only) |
 
-## 🆕 New in 1.1.3 (preview)
+## 🆕 New in 1.1.4
+
+- **Android 12 fix:** on Android 12 the game ran with sound but a black screen on every GPU driver, and the graphics self-test failed. The app checked the version of Android's Vulkan loader (1.1 on Android 12) instead of the GPU driver's own. Fixed in the Android 12 download, though it is still untested on a real Android 12 device.
+- **Load cache size** (Game settings): choose how big the SD card load cache may get, from 512 MB to 16 GB (4 GB by default). The settings row shows how much it holds now, and a cache over the size is trimmed at the next start.
+- Everything from the 1.1.3 preview, below.
+
+### From 1.1.3 (preview)
 
 - **Post effects** switch (beta) on the Graphics page: turning it Off removes the game's screen blur and glow for a little more GPU headroom. It is a test switch, but it can help on the busiest tracks.
 - A built-in list of about 2,000 of the game's shaders is prepared ahead of time, so fewer shaders are built for the first time in the middle of a race.
@@ -54,7 +60,7 @@ Hold the game's tile (or open the in-game menu) for its settings; the app's own 
 | **Graphics quality** | One choice for the whole game, each level clearly lighter than the one before: **Default** (the game as made), **Balanced** (close to the game's look), **Low**, **Performance** (draw distance, models, grass and shadows cut hard), or **Ultra performance**, as far as the game allows: shadows, grass and kart lights nearly gone, the simplest models until very close, little scenery and effects, smaller textures without anisotropic filtering, and a lower resolution (1024x576). |
 | **Frame rate cap** | The highest frame rate the game may run at. |
 | **Prepare again** | Remakes the game's files from your dump. Needed after an app update that changes the graphics settings: the app tells you once, and until then the game starts with its own graphics. Saves and shaders are kept. |
-| **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card; uses up to 4 GB and keeps 4 GB of the phone's storage free. |
+| **Load cache** | Copies game files from an SD card to internal storage as they load, so later loads read from there. On by default when the game is on an SD card; uses up to 4 GB (change it with **Load cache size**, 512 MB-16 GB) and keeps 4 GB of the phone's storage free. |
 
 **What each Graphics quality level cuts** (×0.5 = half the game's own distance; +1 = one model level simpler; Default is the game as made):
 

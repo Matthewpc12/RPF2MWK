@@ -913,7 +913,7 @@
     <string name="ready_timeline_semaphores_the_game_s">Timeline semaphores : les fences du jeu sont construits dessus</string>
     <string name="ready_a_graphics_and_compute_queue">Une file graphique et de calcul : tout est soumis à une telle file</string>
     <string name="ready_vulkan_1_3_gpu_driver">Pilote GPU Vulkan 1.3 : le rejeu graphique est écrit pour Vulkan 1.3</string>
-    <string name="ready_vulkan_1_3_loader_the">Loader Vulkan 1.3 : le rejeu graphique est écrit pour Vulkan 1.3</string>
+    <string name="ready_vulkan_1_1_loader_the">Loader Vulkan 1.1 : le rejeu graphique est écrit pour Vulkan 1.3</string>
     <string name="ready_android_12_or_newer_the">Android 12 ou plus récent (expérimental) : l\'app est conçue pour lui</string>
     <string name="ready_android_13_or_newer_the">Android 13 ou plus récent : l\'app est conçue pour lui</string>
     <string name="ready_start_failed">échec du démarrage</string>
@@ -1518,4 +1518,6 @@
     <string name="rpf_update_prepare_title">Préparer %1$s à nouveau</string>
     <string name="rpf_update_prepare_msg">Cette version de l\'appli a changé les réglages graphiques. Tant que vous ne préparez pas le jeu à nouveau, %1$s démarre avec ses propres graphismes : vos choix de Qualité graphique et d\'Avancé › Graphismes ne sont pas utilisés. La préparation prend quelques minutes ; vos sauvegardes et shaders sont conservés.</string>
     <string name="rpf_update_prepare_later">Plus tard</string>
+    <string name="rpf_cache_size">Taille du cache de chargement</string>
+    <string name="rpf_cache_size_used">Jusqu\'à %1$s · %2$s utilisés. Une taille plus petite libère le reste au prochain lancement.</string>
 </resources>

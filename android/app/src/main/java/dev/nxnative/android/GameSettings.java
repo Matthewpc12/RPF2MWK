@@ -237,6 +237,9 @@ final class GameSettings {
     }
 
     /** Game settings › Shaders while playing (Prefs.layerBuild), for a Switch 2 title (the layer serves NVN2 programs only): the page is built again, Play's state changes with it */
+    /** RPF2MWK: "512 MB", "4 GB" */
+    private static String mbLabel(int mb) { return mb < 1024 ? mb + " MB" : (mb / 1024) + " GB"; }
+
     private static Ui.Setting layerSwitch(MainActivity a, Game g, Runnable again) {
         return new Ui.Setting(a, "🔨", Tx.s(R.string.game_shaders_while_playing), null).toggle(a, Prefs.layerBuild(a, g.titleId), (x, on) -> { Prefs.layerBuild(a, g.titleId, on); again.run(); })
                 .says(Tx.s(R.string.game_shaders_the_game_lacks_are_2), Tx.s(R.string.game_off_a_game_without_a_2));
@@ -437,6 +440,17 @@ final class GameSettings {
             Ui.Setting lc = new Ui.Setting(a, "💾", Tx.s(R.string.d2n_load_cache), null).toggle(a, Prefs.loadCache(a, id, g.gameDir), (b, on) -> Prefs.loadCache(a, id, on));
             lc.says(Tx.s(R.string.d2n_load_cache_on), Tx.s(R.string.d2n_load_cache_off));
             general.add(lc);
+            // RPF2MWK: Load cache size, with what the cache holds now (measured off the UI thread). Lower than that: cut back at the next start, newest copies first
+            java.io.File dir = new java.io.File(a.getNoBackupFilesDir(), "romfs-cache/" + id);
+            Ui.Setting size = new Ui.Setting(a, "📦", Tx.s(R.string.rpf_cache_size), v -> {
+                int[] mbs = Prefs.LOAD_CACHE_MB; String[] names = new String[mbs.length]; int now = -1;
+                for (int i = 0; i < mbs.length; i++) { names[i] = mbLabel(mbs[i]); if (mbs[i] == Prefs.loadCacheMb(a, id)) now = i; }
+                new PadFocus.Builder(a).setTitle(Tx.s(R.string.rpf_cache_size))
+                        .setSingleChoiceItems(names, now, (d, w) -> { Prefs.loadCacheMb(a, id, mbs[w]); d.dismiss(); again.run(); })
+                        .setNegativeButton(Tx.s(R.string.common_cancel), null).show();
+            }).value(mbLabel(Prefs.loadCacheMb(a, id))).chevron(a).sub();
+            new Thread(() -> { long used = StorageScan.size(dir); a.runOnUiThread(() -> size.value(Tx.s(R.string.rpf_cache_size_used, mbLabel(Prefs.loadCacheMb(a, id)), SaveStore.size(used)))); }, "cache size").start();
+            general.add(size);
         }
         if (Prefs.drsGame(id) && !simple)   // the host's dynamic resolution slider: testers only for a game with Resolution presets (Quality is the game's own dynamic resolution)
             tweak.add(track(recRows, Recommend.DRS, new Ui.Setting(a, "📏", Tx.s(R.string.common_dynamic_resolution), v -> drs(a, g, again)).value(drsValue(Prefs.drs(a, id))).chevron(a)));

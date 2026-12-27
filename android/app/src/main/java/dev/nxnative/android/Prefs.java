@@ -204,6 +204,10 @@ final class Prefs {
      *  game files are not on the phone's own storage (an SD card or USB drive, where a Retroid Pocket Flip 2 read about 1 MB/s in small reads) */
     static boolean onCard(String gameDir) { return gameDir != null && !gameDir.startsWith("/storage/emulated/") && !gameDir.startsWith("/sdcard/") && !gameDir.startsWith("/data/"); }
     static boolean loadCache(Context c, String titleId, String gameDir) { return of(c).getBoolean(gameKey("load_cache", titleId), onCard(gameDir)); }
+    /** RPF2MWK: Load cache size in MiB (DM_ROMFS_CACHE_MB); a cache over it is cut back at the next start (romfs_cache.h rc_trim) */
+    static final int[] LOAD_CACHE_MB = {512, 1024, 2048, 4096, 8192, 16384};
+    static int loadCacheMb(Context c, String titleId) { return of(c).getInt(gameKey("load_cache_mb", titleId), 4096); }
+    static void loadCacheMb(Context c, String titleId, int mb) { of(c).edit().putInt(gameKey("load_cache_mb", titleId), mb).commit(); }
     static void loadCache(Context c, String titleId, boolean on) { of(c).edit().putBoolean(gameKey("load_cache", titleId), on).commit(); }
     /** Games whose framework runs whole fixed steps a frame that the host holds (game.tsv fps_steps: hle_fpslock.c steps_tick), as Mario Kart World's */
     static boolean steps(String titleId) { Profile p = Profile.of(titleId); return p != null && p.steps; }

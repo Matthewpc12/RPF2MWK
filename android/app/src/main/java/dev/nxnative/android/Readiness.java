@@ -59,7 +59,7 @@ final class Readiness {
      *  placed memory maps, update-after-bind texture tables or a swapchain it runs but draws or shows nothing (its [RED] lines say so) */
     static final List<Req> HOST = Collections.unmodifiableList(List.of(
             new Req(true, "android.sdk", "33", Words.s("ready_android_13_or_newer_the", "Android 13 or newer: the app is built for it")),
-            new Req(true, "vk.instance", "1.3", Words.s("ready_vulkan_1_3_loader_the", "Vulkan 1.3 loader: the graphics replay is written for Vulkan 1.3")),
+            new Req(true, "vk.instance", "1.1", Words.s("ready_vulkan_1_1_loader_the", "Vulkan 1.1 loader: the graphics replay is written for Vulkan 1.3")),   // the loader's own version: Android 12's says 1.1 over a 1.3+ driver, and a 1.1 loader takes apiVersion 1.3 (vka_dev.c)
             new Req(true, "vk.api", "1.3", Words.s("ready_vulkan_1_3_gpu_driver", "Vulkan 1.3 GPU driver: the graphics replay is written for Vulkan 1.3")),
             new Req(true, "queue.graphicsCompute", "1", Words.s("ready_a_graphics_and_compute_queue", "A graphics and compute queue: everything is submitted to one such queue")),
             new Req(true, "feature.timelineSemaphore", "1", Words.s("ready_timeline_semaphores_the_game_s", "Timeline semaphores: the game's fences are built on them")),

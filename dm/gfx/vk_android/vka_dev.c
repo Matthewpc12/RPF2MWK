@@ -116,7 +116,10 @@ static int init_once(void) {
     VKA_GLOBAL_FNS(G)
 #undef G
     uint32_t api = VK_API_VERSION_1_0; if (vk.vkEnumerateInstanceVersion) vk.vkEnumerateInstanceVersion(&api);
-    if (api < VK_API_VERSION_1_3) { VRED("Vulkan instance %u.%u: the replay needs 1.3", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api)); return 0; }
+    // The instance version is the loader's, not the GPU's: Android 12's libvulkan (also under adrenotools' custom drivers) says 1.1 over a 1.4 Turnip. A 1.1+ loader
+    // must accept apiVersion 1.3 (spec, VkApplicationInfo); the device's own 1.3 is checked below and the 1.3 entry points after vkCreateDevice
+    if (api < VK_API_VERSION_1_1) { VRED("Vulkan instance %u.%u: the replay needs a 1.1 loader and a 1.3 device", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api)); return 0; }
+    if (api < VK_API_VERSION_1_3) VLOG("Vulkan loader %u.%u (older than the device's): 1.3 asked for anyway", VK_API_VERSION_MAJOR(api), VK_API_VERSION_MINOR(api));
     uint32_t ne = 0; vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, NULL);
     VkExtensionProperties *ie = calloc(ne ? ne : 1, sizeof *ie); vk.vkEnumerateInstanceExtensionProperties(NULL, &ne, ie);
     const char *iext[4]; uint32_t niext = 0;
@@ -264,6 +267,8 @@ static int init_once(void) {
 #define D(f) vk.f = (PFN_##f)vk.vkGetDeviceProcAddr(V.dev, #f);
     VKA_DEVICE_FNS(D)
 #undef D
+    if (!vk.vkCmdBeginRendering || !vk.vkWaitSemaphores || !vk.vkCmdBindVertexBuffers2 || !vk.vkGetBufferDeviceAddress) {   // 1.2 / 1.3 core, which an old loader may not pass on
+        VRED("device %s: the loader gives no Vulkan 1.3 entry points (vkCmdBeginRendering %p, vkWaitSemaphores %p)", V.props.deviceName, (void *)vk.vkCmdBeginRendering, (void *)vk.vkWaitSemaphores); return 0; }
     void vka_hostmem_install(void); vka_hostmem_install();   // the live objects counted (vka_hostmem.c): first, so the wrappers below call through it
     fp_wrap_compiles();
     vka_shader_pfb_hook();   // (over the FPCR wrapper: the module it makes is the rewritten one)

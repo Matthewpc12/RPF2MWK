@@ -913,7 +913,7 @@
     <string name="ready_timeline_semaphores_the_game_s">Timeline semaphore: le fence del gioco si basano su di essi</string>
     <string name="ready_a_graphics_and_compute_queue">Una coda grafica e di calcolo: tutto viene inviato a una coda di questo tipo</string>
     <string name="ready_vulkan_1_3_gpu_driver">Driver GPU Vulkan 1.3: il replay grafico è scritto per Vulkan 1.3</string>
-    <string name="ready_vulkan_1_3_loader_the">Loader Vulkan 1.3: il replay grafico è scritto per Vulkan 1.3</string>
+    <string name="ready_vulkan_1_1_loader_the">Loader Vulkan 1.1: il replay grafico è scritto per Vulkan 1.3</string>
     <string name="ready_android_12_or_newer_the">Android 12 o successivo (sperimentale): l\'app è costruita per questo</string>
     <string name="ready_android_13_or_newer_the">Android 13 o successivo: l\'app è costruita per questo</string>
     <string name="ready_start_failed">avvio non riuscito</string>

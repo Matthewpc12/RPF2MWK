@@ -14,6 +14,14 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Detection (all drivers):** after device creation the host checks that the custom driver's library file is mapped in the process (`vka_driver.c` `vka_driver_mapped`, `vka_driverpath.h`; adrenotools' hook falls back with no word to the host). If it is not: `[RED] custom GPU driver <name> did not take: <folder>/<lib> is not mapped in the process, so the driver line above is the phone's own driver`; the readiness facts get `driver.customMapped=0`. A crash inside a library without symbols (a stripped vendor driver) now prints its file and offset instead of a bare address (`crash.c` `crash_off`). Test: `t_android_driverpath`.
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md). Related earlier stub: [Forgejo PR 32](https://git.eden-emu.dev/moceure/BananaNative/pulls/32). API contract: [Android NDK Binder](https://developer.android.com/ndk/reference/group/ndk-binder#aibinder_class_settransactioncodetofunctionnamemap).
 
+### Android 12's Vulkan loader reports instance 1.1 (Android)
+
+- **Symptom:** Android 12 (SDK 31), a black screen with sound, the game's frame loop running at 30 fps with `0 draws`; the log has `[RED] vk: Vulkan instance 1.1: the replay needs 1.3`, then `memory pool … is not in placed memory: the GPU does not see it` for every pool. The readiness check says `missing (required): Vulkan 1.3 loader` and the graphics self-test says `no Vulkan device`, with the system driver and with Turnip (which reports Vulkan 1.4 as a device).
+- **Cause:** `vkEnumerateInstanceVersion` gives the loader's version, not the GPU's. Android 12's `libvulkan.so` is a 1.1 loader, and adrenotools loads a custom driver under that same loader, so the host refused every driver there. A 1.1 loader must accept `apiVersion` 1.3 in `VkApplicationInfo` (Vulkan spec); what the replay can use is the device's own version.
+- **Fix:** `vka_dev.c` and the readiness probe (`vka_readiness.c`, `Readiness.java`) need a 1.1 loader and still need a 1.3 device; they ask for 1.3 either way. After `vkCreateDevice` the host checks that the 1.2 / 1.3 entry points came through the loader (`vkCmdBeginRendering`, `vkWaitSemaphores`, `vkCmdBindVertexBuffers2`, `vkGetBufferDeviceAddress`) and stops with a `[RED]` line naming them if not.
+- **Check:** open: no Android 12 device here; the player's logs show the old refusal only.
+- **Found on:** [Mario Kart World](../../dm/games/0400C3F00006E000/README.md) (GitHub #3: Motorola Edge 30 Pro, Adreno 730, Turnip v27.0.0-R3 and -R4).
+
 ## Textures and formats
 
 ### Null textures in diagnostic logs
